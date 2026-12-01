@@ -12,11 +12,12 @@
     />
     <link rel="stylesheet" href="src/scss/style.css" />
     <script src="assets/js/user_storage.js"></script>
+    <script src="assets/js/theme_init.js"></script>
     <script src="assets/js/app.js" defer></script>
   </head>
 
   <body class="mobile_app">
-    <main class="app_shell">
+    <main class="app_shell app_shell--home">
       <header class="app_header">
         <div class="app_header__start">
           <a
@@ -68,49 +69,140 @@
           </a>
         </div>
       </header>
-      <section class="search_choices" aria-label="検索方法を選ぶ">
-        <a class="search_choice search_choice--artist" href="browse.html?view=artists">
-          <span class="search_choice__visual search_choice__visual--artist" aria-hidden="true">
-            <img src="assets/images/artists.png" alt="" />
-          </span>
-          <strong>アーティスト</strong>
-          <small>
-            特定のアーティストや
-            <br />
-            グループに合わせたグッズ
-          </small>
-        </a>
-        <a class="search_choice search_choice--goods" href="browse.html?view=goods">
-          <span class="search_choice__visual search_choice__visual--penlight" aria-hidden="true">
-            <img src="assets/images/penillust.png" alt="" />
-          </span>
-          <strong>汎用品</strong>
-          <small>
-            どのライブでも使える
-            <br />
-            アイテム
-          </small>
-        </a>
+      <section class="oshi_hero" aria-labelledby="home_hero_title">
+        <span class="oshi_hero__spark oshi_hero__spark--one" aria-hidden="true">✦</span>
+        <span class="oshi_hero__spark oshi_hero__spark--two" aria-hidden="true">♡</span>
+        <span class="oshi_hero__spark oshi_hero__spark--three" aria-hidden="true">✧</span>
       </section>
-      <section class="keyword_search">
-        <h1>キーワード検索</h1>
-        <form action="search.html" class="app_search">
-          <span aria-hidden="true">⌕</span>
+
+      <section class="home_content">
+        <div class="home_confetti" aria-hidden="true">
+          <span class="home_confetti__item home_confetti__item--heart">♡</span>
+          <span class="home_confetti__item home_confetti__item--live">LIVE!</span>
+          <span class="home_confetti__item home_confetti__item--star">★</span>
+          <span class="home_confetti__item home_confetti__item--oshi">推し!</span>
+          <span class="home_confetti__item home_confetti__item--ribbon">✦</span>
+          <span class="home_confetti__item home_confetti__item--ticket">ADMIT ONE</span>
+          <span class="home_confetti__item home_confetti__item--kiss">♥</span>
+          <span class="home_confetti__item home_confetti__item--burst">☆</span>
+          <span class="home_confetti__item home_confetti__item--call">＼大好き！／</span>
+          <span class="home_confetti__item home_confetti__item--tape">OSHIKATSU</span>
+          <span class="home_confetti__item home_confetti__item--mini_star">✦</span>
+          <span class="home_confetti__item home_confetti__item--mini_heart">♡</span>
+        </div>
+        <p class="home_welcome" aria-hidden="true">
+          <span>♡</span>
+          TODAY'S OSHIKATSU
+          <span>✦</span>
+        </p>
+        <form action="search.html" class="app_search app_search--home">
+          <svg class="app_search__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="10.5" cy="10.5" r="5.75" />
+            <path d="m15 15 4.5 4.5" />
+          </svg>
           <input
             name="keyword"
             required
             aria-label="検索ワード"
-            placeholder="アーティスト名・ライブ会場・グッズで検索"
+            placeholder="アーティスト名・グッズ名で検索"
           />
+          <button type="submit" aria-label="検索する">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="10.5" cy="10.5" r="5.75" />
+              <path d="m15 15 4.5 4.5" />
+            </svg>
+          </button>
         </form>
-        <h2>人気の検索ワード</h2>
-        <div class="search_chips" data-popular-searches>
-          <a href="search.html?keyword=ペンライト">ペンライト</a>
-          <a href="search.html?keyword=双眼鏡">双眼鏡</a>
-          <a href="search.html?keyword=うちわ">うちわ</a>
-          <a href="search.html?keyword=バッグ">バッグ</a>
-          <a href="search.html?keyword=セット">セット</a>
-        </div>
+
+        <section class="home_section home_categories" aria-labelledby="category_heading">
+          <div class="home_section__heading">
+            <p class="home_section__eyebrow">SEARCH FOR YOUR OSHI</p>
+            <h2 id="category_heading">
+              <span aria-hidden="true">✦</span>
+              推し活グッズを探す
+            </h2>
+          </div>
+          <div class="search_choices" aria-label="検索方法を選ぶ">
+            <a class="search_choice search_choice--artist" href="browse.html?view=artists">
+              <span class="search_choice__visual search_choice__visual--artist" aria-hidden="true">
+                <img src="assets/images/artists.png" alt="" />
+              </span>
+              <span class="search_choice__label">アーティストから</span>
+              <small>
+                推しにぴったりの
+                <br />
+                グッズを見つける
+              </small>
+              <span class="search_choice__arrow" aria-hidden="true">›</span>
+            </a>
+            <a class="search_choice search_choice--goods" href="browse.html?view=goods">
+              <span
+                class="search_choice__visual search_choice__visual--penlight"
+                aria-hidden="true"
+              >
+                <img src="assets/images/penillust.png" alt="" />
+              </span>
+              <span class="search_choice__label">アイテムから</span>
+              <small>
+                ライブを彩る
+                <br />
+                定番アイテム
+              </small>
+              <span class="search_choice__arrow" aria-hidden="true">›</span>
+            </a>
+          </div>
+        </section>
+
+        <a class="home_checklist" href="browse.html?view=goods">
+          <div class="home_checklist__heading">
+            <span aria-hidden="true">★</span>
+            <p>LIVE DAY CHECK!</p>
+            <strong>
+              ライブ前の準備、
+              <br />
+              まとめてチェック
+            </strong>
+          </div>
+          <ul aria-label="レンタルできるアイテム">
+            <li>
+              <span aria-hidden="true">✦</span>
+              ペンライト
+            </li>
+            <li>
+              <span aria-hidden="true">♡</span>
+              うちわ
+            </li>
+            <li>
+              <span aria-hidden="true">✧</span>
+              バッグ
+            </li>
+          </ul>
+          <span class="home_checklist__go" aria-hidden="true">→</span>
+        </a>
+
+        <section class="home_section home_keywords" aria-labelledby="keyword_heading">
+          <div class="home_section__heading home_section__heading--row">
+            <h2 id="keyword_heading">
+              <span aria-hidden="true">♕</span>
+              人気の検索ワード
+            </h2>
+          </div>
+          <div class="search_chips" data-popular-searches>
+            <a href="search.html?keyword=ペンライト">ペンライト</a>
+            <a href="search.html?keyword=双眼鏡">双眼鏡</a>
+            <a href="search.html?keyword=うちわ">うちわ</a>
+            <a href="search.html?keyword=バッグ">バッグ</a>
+            <a href="search.html?keyword=セット">推し活セット</a>
+          </div>
+        </section>
+
+        <section class="home_note" aria-label="おしりーすについて">
+          <span class="home_note__icon" aria-hidden="true">♡</span>
+          <div>
+            <strong>借りるから、もっと自由に。</strong>
+            <p>推し活を思いきり楽しむためのレンタルサービスです。</p>
+          </div>
+        </section>
       </section>
       <footer class="app_footer">
         <nav aria-label="フッターナビゲーション">

@@ -17,6 +17,8 @@ $gradient_end: var(--color-gradient-end, #eff7ff);
 $gradient_line: var(--color-gradient-line, #cfd3ea);
 $gradient_text: var(--color-gradient-text, #353b60);
 $theme_line: var(--color-line, #ead5ee);
+$accent: var(--color-accent, #e98bb9);
+$accent_sub: var(--color-accent-sub, #b895dd);
 $sub: #eff7ff;
 $text: #353b60;
 $white: #fff;
@@ -2133,6 +2135,1923 @@ h3,
 
   small {
     font-size: inherit;
+  }
+}
+
+// Home: a soft, iOS-inspired oshikatsu dashboard.
+.app_shell--home {
+  padding: 0 0 96px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 92% 38%, rgba(233, 139, 185, 0.12), transparent 22%),
+    linear-gradient(180deg, #fff 0%, $soft 100%);
+
+  .app_header {
+    height: 84px;
+    padding: 18px 22px 8px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0));
+    backdrop-filter: blur(2px);
+
+    &__start,
+    &__actions {
+      gap: 7px;
+    }
+
+    &__icon,
+    &__actions a {
+      width: 33px;
+      height: 33px;
+      border: 2px solid $accent;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: 2px 3px 0 $accent_sub;
+      backdrop-filter: blur(10px);
+    }
+
+    &__icon img,
+    &__actions img {
+      width: 20px;
+      height: 20px;
+    }
+
+    &__logo {
+      width: 116px;
+      filter: drop-shadow(0 2px 4px rgba(255, 255, 255, 0.8));
+    }
+  }
+
+  .app_footer {
+    min-height: 140px;
+    padding: 35px 28px 108px;
+    background:
+      linear-gradient(45deg, transparent 45%, rgba(255, 255, 255, 0.28) 45% 55%, transparent 55%) 0
+        0 / 18px 18px,
+      $main;
+  }
+
+  .bottom_nav {
+    bottom: 9px;
+    width: calc(100% - 20px);
+    height: 72px;
+    border: 3px solid $accent;
+    border-radius: 25px;
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: 4px 5px 0 $accent_sub;
+    backdrop-filter: blur(18px);
+
+    a {
+      color: rgba(53, 59, 96, 0.72);
+      font-size: 10px;
+    }
+
+    img,
+    &__favorite_icon {
+      width: 27px;
+      height: 27px;
+      margin-bottom: 1px;
+    }
+
+    .is_current {
+      color: $accent;
+    }
+  }
+}
+
+// Keep the energetic, tilted layout too; the added neon and venue details are an extra layer.
+.app_shell--home {
+  // These stay important because the base collage rules appear later in this legacy stylesheet.
+  // Header-only stage state: keep the venue backdrop, but hide the hero copy and CTA.
+  .oshi_hero {
+    display: block !important;
+    min-height: 108px !important;
+    height: 108px !important;
+    padding: 0 !important;
+  }
+  .oshi_hero__copy {
+    display: none !important;
+  }
+  .home_content {
+    margin-top: 0 !important;
+  }
+  .oshi_hero {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 91%,
+      93% 96%,
+      77% 91%,
+      60% 98%,
+      39% 92%,
+      20% 98%,
+      0 91%
+    ) !important;
+  }
+  .oshi_hero__copy {
+    transform: rotate(-2deg) !important;
+  }
+  .oshi_hero__button {
+    transform: rotate(3deg) scale(1.04) !important;
+  }
+  .oshi_hero__spark--one {
+    transform: rotate(17deg) !important;
+  }
+  .oshi_hero__spark--three {
+    transform: rotate(-24deg) !important;
+  }
+  // Keep the stage copy readable at every width; only the surrounding venue remains wild.
+  .oshi_hero__copy {
+    width: min(100%, 340px) !important;
+    max-width: 340px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    backdrop-filter: none !important;
+  }
+  .oshi_hero h1 {
+    max-width: 100%;
+    font-size: clamp(34px, 9vw, 46px) !important;
+    line-height: 1.22;
+    white-space: nowrap !important;
+  }
+  .oshi_hero__subcopy {
+    white-space: nowrap !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .home_welcome {
+    transform: rotate(-4deg) !important;
+  }
+  .app_search--home {
+    transform: rotate(2deg) !important;
+  }
+  .home_categories {
+    transform: rotate(-3deg) !important;
+  }
+  .home_categories::before {
+    transform: rotate(13deg) !important;
+  }
+  .home_categories .home_section__heading {
+    transform: rotate(3deg) !important;
+  }
+  .home_categories .search_choice {
+    transform: rotate(-7deg) translateY(8px) !important;
+  }
+  .home_categories .search_choice--goods {
+    transform: rotate(8deg) translateX(-3px) !important;
+  }
+  .home_categories .search_choice__visual {
+    transform: rotate(8deg) !important;
+  }
+  .home_checklist {
+    transform: rotate(6deg) !important;
+  }
+  .home_checklist__heading {
+    transform: rotate(-4deg) !important;
+  }
+  .home_checklist ul {
+    transform: rotate(-2deg) !important;
+  }
+  .home_checklist::before {
+    transform: rotate(22deg) !important;
+  }
+  .home_keywords {
+    transform: rotate(-3deg) scale(1.03) !important;
+    clip-path: polygon(
+      0 5%,
+      8% 0,
+      17% 5%,
+      26% 0,
+      35% 5%,
+      44% 0,
+      53% 5%,
+      62% 0,
+      71% 5%,
+      80% 0,
+      89% 5%,
+      100% 0,
+      100% 95%,
+      91% 100%,
+      82% 95%,
+      73% 100%,
+      64% 95%,
+      55% 100%,
+      46% 95%,
+      37% 100%,
+      28% 95%,
+      19% 100%,
+      10% 95%,
+      0 100%
+    ) !important;
+  }
+  .home_keywords .home_section__heading {
+    transform: rotate(2deg) !important;
+  }
+  .home_keywords .search_chips a {
+    transform: rotate(-6deg) !important;
+  }
+  .home_keywords .search_chips a:nth-child(even) {
+    transform: rotate(5deg) translateY(4px) !important;
+  }
+  .home_note {
+    transform: rotate(5deg) !important;
+  }
+  .home_confetti__item--heart {
+    transform: rotate(28deg) scale(1.18) !important;
+  }
+  .home_confetti__item--live {
+    transform: rotate(-35deg) scale(1.1) !important;
+  }
+  .home_confetti__item--star {
+    transform: rotate(33deg) scale(1.18) !important;
+  }
+  .home_confetti__item--oshi {
+    transform: rotate(-20deg) scale(1.1) !important;
+  }
+  .home_confetti__item--ribbon {
+    transform: rotate(55deg) scale(1.22) !important;
+  }
+  .home_confetti__item--ticket {
+    transform: rotate(75deg) !important;
+  }
+  .home_confetti__item--kiss {
+    transform: rotate(-19deg) !important;
+  }
+  .home_confetti__item--burst {
+    transform: rotate(23deg) !important;
+  }
+  .home_confetti__item--call {
+    transform: rotate(-12deg) !important;
+  }
+  .home_confetti__item--tape {
+    transform: rotate(-29deg) !important;
+  }
+  .home_confetti__item--mini_star {
+    transform: rotate(22deg) !important;
+  }
+  .home_confetti__item--mini_heart {
+    transform: rotate(-20deg) !important;
+  }
+
+  .oshi_hero {
+    clip-path: polygon(0 0, 100% 0, 100% 91%, 93% 96%, 77% 91%, 60% 98%, 39% 92%, 20% 98%, 0 91%);
+
+    &__copy {
+      transform: rotate(-2deg);
+    }
+
+    &__button {
+      transform: rotate(3deg) scale(1.04);
+    }
+
+    &__spark--one {
+      transform: rotate(17deg);
+    }
+
+    &__spark--three {
+      transform: rotate(-24deg);
+    }
+  }
+
+  .home_welcome {
+    justify-content: flex-start;
+    margin: 0 15px 3px;
+    transform: rotate(-4deg);
+  }
+
+  .app_search--home {
+    width: calc(100% - 18px);
+    margin-left: 8px;
+    transform: rotate(2deg);
+  }
+
+  .home_categories {
+    margin: 38px 0 0;
+    border-radius: 31px 9px 31px 9px;
+    transform: rotate(-3deg);
+
+    &::before {
+      right: 18px;
+      transform: rotate(13deg);
+    }
+
+    .home_section__heading {
+      text-align: left;
+      transform: rotate(3deg);
+    }
+
+    .search_choices {
+      gap: 3px;
+    }
+
+    .search_choice {
+      margin-top: 0;
+      border-radius: 18px;
+      transform: rotate(-7deg) translateY(8px);
+    }
+
+    .search_choice--goods {
+      margin-top: 30px;
+      transform: rotate(8deg) translateX(-3px);
+    }
+
+    .search_choice__visual {
+      transform: rotate(8deg);
+    }
+  }
+
+  .home_checklist {
+    margin: 49px -3px 0 11px;
+    border-radius: 2px 42px 2px 42px;
+    transform: rotate(6deg);
+
+    &__heading {
+      transform: rotate(-4deg);
+    }
+
+    ul {
+      transform: rotate(-2deg);
+    }
+
+    &::before {
+      transform: rotate(22deg);
+    }
+  }
+
+  .home_keywords {
+    margin: 63px -13px 0;
+    clip-path: polygon(
+      0 5%,
+      8% 0,
+      17% 5%,
+      26% 0,
+      35% 5%,
+      44% 0,
+      53% 5%,
+      62% 0,
+      71% 5%,
+      80% 0,
+      89% 5%,
+      100% 0,
+      100% 95%,
+      91% 100%,
+      82% 95%,
+      73% 100%,
+      64% 95%,
+      55% 100%,
+      46% 95%,
+      37% 100%,
+      28% 95%,
+      19% 100%,
+      10% 95%,
+      0 100%
+    );
+    transform: rotate(-3deg) scale(1.03);
+
+    .home_section__heading {
+      text-align: left;
+      transform: rotate(2deg);
+    }
+
+    .search_chips a {
+      border-radius: 9px;
+      transform: rotate(-6deg);
+    }
+
+    .search_chips a:nth-child(even) {
+      transform: rotate(5deg) translateY(4px);
+    }
+  }
+
+  .home_note {
+    margin: 50px -1px 12px 13px;
+    border-radius: 40px 3px 40px 3px;
+    transform: rotate(5deg);
+  }
+
+  .home_confetti {
+    &__item--heart {
+      transform: rotate(28deg) scale(1.18);
+    }
+
+    &__item--live {
+      transform: rotate(-35deg) scale(1.1);
+    }
+
+    &__item--star {
+      transform: rotate(33deg) scale(1.18);
+    }
+
+    &__item--oshi {
+      transform: rotate(-20deg) scale(1.1);
+    }
+
+    &__item--ribbon {
+      transform: rotate(55deg) scale(1.22);
+    }
+
+    &__item--ticket {
+      transform: rotate(75deg);
+    }
+
+    &__item--kiss {
+      transform: rotate(-19deg);
+    }
+
+    &__item--burst {
+      transform: rotate(23deg);
+    }
+
+    &__item--call {
+      transform: rotate(-12deg);
+    }
+
+    &__item--tape {
+      transform: rotate(-29deg);
+    }
+
+    &__item--mini_star {
+      transform: rotate(22deg);
+    }
+
+    &__item--mini_heart {
+      transform: rotate(-20deg);
+    }
+  }
+}
+
+// Home refinement: keep the energy without using a tilted scrapbook layout.
+// Bright lighting, venue signage and chunky outlines carry the pop feeling instead.
+.app_shell--home {
+  .oshi_hero {
+    clip-path: none;
+
+    &__copy,
+    &__button,
+    &__spark--one,
+    &__spark--two,
+    &__spark--three {
+      transform: none;
+    }
+
+    &__copy {
+      padding: 13px 14px 16px;
+      border: 3px solid rgba(255, 255, 255, 0.72);
+      border-radius: 18px;
+      background: rgba(42, 31, 86, 0.36);
+      box-shadow:
+        0 0 0 6px rgba(255, 95, 172, 0.3),
+        0 0 30px rgba(255, 224, 102, 0.4);
+      backdrop-filter: blur(4px);
+    }
+
+    &__button {
+      border-radius: 10px;
+      box-shadow:
+        5px 5px 0 #27204d,
+        0 0 17px rgba(255, 237, 85, 0.58);
+    }
+
+    &__spark--one {
+      top: 82px;
+      right: 24px;
+    }
+
+    &__spark--two {
+      right: 28px;
+      bottom: 90px;
+    }
+
+    &__spark--three {
+      top: 210px;
+      right: 104px;
+    }
+  }
+
+  .home_content {
+    margin-top: -27px;
+    border-radius: 34px 34px 0 0;
+  }
+
+  .home_welcome,
+  .app_search--home,
+  .home_categories,
+  .home_categories .home_section__heading,
+  .home_categories .search_choice,
+  .home_categories .search_choice--goods,
+  .home_categories .search_choice__visual,
+  .home_checklist,
+  .home_checklist__heading,
+  .home_checklist ul,
+  .home_keywords,
+  .home_keywords .home_section__heading,
+  .home_keywords .search_chips a,
+  .home_note,
+  .home_confetti__item {
+    transform: none;
+  }
+
+  .home_welcome {
+    justify-content: center;
+    margin: 0 0 8px;
+    padding: 5px 12px;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: 0 3px 0 #ffc1dc;
+  }
+
+  .app_search--home {
+    width: 100%;
+    margin-left: 0;
+    border-radius: 15px;
+    box-shadow:
+      0 6px 0 #ffed55,
+      0 11px 0 #7bd8ff;
+  }
+
+  .home_categories {
+    margin: 47px 0 0;
+    border-radius: 27px;
+    box-shadow:
+      0 8px 0 #ffed55,
+      0 14px 0 #72d3ff;
+
+    &::before {
+      top: -18px;
+      right: 50%;
+      box-shadow: 0 4px 0 #ff4fa1;
+      transform: translateX(50%);
+    }
+
+    .home_section__heading {
+      text-align: center;
+    }
+
+    .search_choices {
+      gap: 10px;
+    }
+
+    .search_choice,
+    .search_choice--goods {
+      margin-top: 0;
+      border-radius: 18px;
+      box-shadow:
+        0 6px 0 #ff4b9f,
+        0 0 0 4px rgba(255, 255, 255, 0.38);
+
+      &::before {
+        height: 8px;
+      }
+    }
+
+    .search_choice--goods {
+      box-shadow:
+        0 6px 0 #40c3fa,
+        0 0 0 4px rgba(255, 255, 255, 0.38);
+    }
+  }
+
+  .home_checklist {
+    margin: 44px 0 0;
+    border-radius: 22px;
+    box-shadow:
+      0 8px 0 #ff4b9f,
+      0 15px 0 #78d9ff;
+
+    &::before {
+      transform: none;
+    }
+  }
+
+  .home_keywords {
+    margin: 55px -13px 0;
+    clip-path: none;
+    border-radius: 0;
+    box-shadow: 0 8px 0 #ff4fa1;
+
+    .home_section__heading {
+      text-align: center;
+    }
+
+    .search_chips a,
+    .search_chips a:nth-child(even) {
+      border-radius: 9px;
+      box-shadow: 0 4px 0 #ff4fa1;
+    }
+
+    .search_chips a:nth-child(even) {
+      box-shadow: 0 4px 0 #c6a0ff;
+    }
+  }
+
+  .home_note {
+    margin: 47px 0 12px;
+    border-radius: 23px;
+    box-shadow:
+      0 7px 0 #ffed55,
+      0 13px 0 #59c9f7;
+  }
+
+  .home_confetti {
+    &__item {
+      box-shadow: 0 4px 0 rgba(53, 59, 96, 0.25);
+    }
+
+    &__item--heart {
+      right: -6px;
+    }
+
+    &__item--live {
+      left: -15px;
+    }
+
+    &__item--ticket {
+      right: -27px;
+    }
+
+    &__item--oshi,
+    &__item--burst,
+    &__item--tape,
+    &__item--mini_heart {
+      left: -13px;
+    }
+
+    &__item--star,
+    &__item--kiss,
+    &__item--call,
+    &__item--mini_star,
+    &__item--ribbon {
+      right: -7px;
+    }
+  }
+
+  // Keep the diagonal flyer energy; the bright surfaces above are additional, not replacements.
+  .oshi_hero {
+    clip-path: polygon(0 0, 100% 0, 100% 91%, 93% 96%, 77% 91%, 60% 98%, 39% 92%, 20% 98%, 0 91%);
+  }
+
+  .oshi_hero__copy {
+    transform: rotate(-2deg);
+  }
+  .oshi_hero__button {
+    transform: rotate(3deg) scale(1.04);
+  }
+  .oshi_hero__spark--one {
+    transform: rotate(17deg);
+  }
+  .oshi_hero__spark--three {
+    transform: rotate(-24deg);
+  }
+  .home_welcome {
+    transform: rotate(-4deg);
+  }
+  .app_search--home {
+    transform: rotate(2deg);
+  }
+
+  .home_categories {
+    transform: rotate(-3deg);
+    &::before {
+      transform: rotate(13deg);
+    }
+  }
+
+  .home_categories .home_section__heading {
+    transform: rotate(3deg);
+  }
+  .home_categories .search_choice {
+    transform: rotate(-7deg) translateY(8px);
+  }
+  .home_categories .search_choice--goods {
+    transform: rotate(8deg) translateX(-3px);
+  }
+  .home_categories .search_choice__visual {
+    transform: rotate(8deg);
+  }
+  .home_checklist {
+    transform: rotate(6deg);
+  }
+  .home_checklist__heading {
+    transform: rotate(-4deg);
+  }
+  .home_checklist ul {
+    transform: rotate(-2deg);
+  }
+  .home_checklist::before {
+    transform: rotate(22deg);
+  }
+
+  .home_keywords {
+    clip-path: polygon(
+      0 5%,
+      8% 0,
+      17% 5%,
+      26% 0,
+      35% 5%,
+      44% 0,
+      53% 5%,
+      62% 0,
+      71% 5%,
+      80% 0,
+      89% 5%,
+      100% 0,
+      100% 95%,
+      91% 100%,
+      82% 95%,
+      73% 100%,
+      64% 95%,
+      55% 100%,
+      46% 95%,
+      37% 100%,
+      28% 95%,
+      19% 100%,
+      10% 95%,
+      0 100%
+    );
+    transform: rotate(-3deg) scale(1.03);
+  }
+
+  .home_keywords .home_section__heading {
+    transform: rotate(2deg);
+  }
+  .home_keywords .search_chips a {
+    transform: rotate(-6deg);
+  }
+  .home_keywords .search_chips a:nth-child(even) {
+    transform: rotate(5deg) translateY(4px);
+  }
+  .home_note {
+    transform: rotate(5deg);
+  }
+
+  .home_confetti__item--heart {
+    transform: rotate(28deg) scale(1.18);
+  }
+  .home_confetti__item--live {
+    transform: rotate(-35deg) scale(1.1);
+  }
+  .home_confetti__item--star {
+    transform: rotate(33deg) scale(1.18);
+  }
+  .home_confetti__item--oshi {
+    transform: rotate(-20deg) scale(1.1);
+  }
+  .home_confetti__item--ribbon {
+    transform: rotate(55deg) scale(1.22);
+  }
+  .home_confetti__item--ticket {
+    transform: rotate(75deg);
+  }
+  .home_confetti__item--kiss {
+    transform: rotate(-19deg);
+  }
+  .home_confetti__item--burst {
+    transform: rotate(23deg);
+  }
+  .home_confetti__item--call {
+    transform: rotate(-12deg);
+  }
+  .home_confetti__item--tape {
+    transform: rotate(-29deg);
+  }
+  .home_confetti__item--mini_star {
+    transform: rotate(22deg);
+  }
+  .home_confetti__item--mini_heart {
+    transform: rotate(-20deg);
+  }
+}
+
+// Preserve the tilted festival collage as well as the new neon venue styling above.
+.app_shell--home {
+  .oshi_hero {
+    clip-path: polygon(0 0, 100% 0, 100% 91%, 93% 96%, 77% 91%, 60% 98%, 39% 92%, 20% 98%, 0 91%);
+
+    &__copy {
+      transform: rotate(-2deg);
+    }
+    &__button {
+      transform: rotate(3deg) scale(1.04);
+    }
+    &__spark--one {
+      transform: rotate(17deg);
+    }
+    &__spark--three {
+      transform: rotate(-24deg);
+    }
+  }
+
+  .home_welcome {
+    transform: rotate(-4deg);
+  }
+  .app_search--home {
+    transform: rotate(2deg);
+  }
+
+  .home_categories {
+    transform: rotate(-3deg);
+    .home_section__heading {
+      transform: rotate(3deg);
+    }
+    .search_choice {
+      transform: rotate(-7deg) translateY(8px);
+    }
+    .search_choice--goods {
+      transform: rotate(8deg) translateX(-3px);
+    }
+    .search_choice__visual {
+      transform: rotate(8deg);
+    }
+    &::before {
+      transform: rotate(13deg);
+    }
+  }
+
+  .home_checklist {
+    transform: rotate(6deg);
+    &__heading {
+      transform: rotate(-4deg);
+    }
+    ul {
+      transform: rotate(-2deg);
+    }
+    &::before {
+      transform: rotate(22deg);
+    }
+  }
+
+  .home_keywords {
+    clip-path: polygon(
+      0 5%,
+      8% 0,
+      17% 5%,
+      26% 0,
+      35% 5%,
+      44% 0,
+      53% 5%,
+      62% 0,
+      71% 5%,
+      80% 0,
+      89% 5%,
+      100% 0,
+      100% 95%,
+      91% 100%,
+      82% 95%,
+      73% 100%,
+      64% 95%,
+      55% 100%,
+      46% 95%,
+      37% 100%,
+      28% 95%,
+      19% 100%,
+      10% 95%,
+      0 100%
+    );
+    transform: rotate(-3deg) scale(1.03);
+    .home_section__heading {
+      transform: rotate(2deg);
+    }
+    .search_chips a {
+      transform: rotate(-6deg);
+    }
+    .search_chips a:nth-child(even) {
+      transform: rotate(5deg) translateY(4px);
+    }
+  }
+
+  .home_note {
+    transform: rotate(5deg);
+  }
+
+  .home_confetti {
+    &__item--heart {
+      transform: rotate(28deg) scale(1.18);
+    }
+    &__item--live {
+      transform: rotate(-35deg) scale(1.1);
+    }
+    &__item--star {
+      transform: rotate(33deg) scale(1.18);
+    }
+    &__item--oshi {
+      transform: rotate(-20deg) scale(1.1);
+    }
+    &__item--ribbon {
+      transform: rotate(55deg) scale(1.22);
+    }
+    &__item--ticket {
+      transform: rotate(75deg);
+    }
+    &__item--kiss {
+      transform: rotate(-19deg);
+    }
+    &__item--burst {
+      transform: rotate(23deg);
+    }
+    &__item--call {
+      transform: rotate(-12deg);
+    }
+    &__item--tape {
+      transform: rotate(-29deg);
+    }
+    &__item--mini_star {
+      transform: rotate(22deg);
+    }
+    &__item--mini_heart {
+      transform: rotate(-20deg);
+    }
+  }
+}
+
+.oshi_hero {
+  position: relative;
+  min-height: 354px;
+  padding: 105px 24px 34px;
+  color: $text;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.78) 0 11%, transparent 11.5%),
+    radial-gradient(circle at 83% 78%, rgba(255, 255, 255, 0.55) 0 6%, transparent 6.5%),
+    radial-gradient(circle at 6% 2%, $main 0 18%, transparent 18.5%),
+    repeating-linear-gradient(-25deg, rgba(255, 255, 255, 0.1) 0 2px, transparent 2px 14px),
+    linear-gradient(135deg, $main 0%, $gradient_end 100%);
+  isolation: isolate;
+  overflow: hidden;
+
+  &::after {
+    position: absolute;
+    z-index: -1;
+    right: -72px;
+    bottom: -90px;
+    width: 270px;
+    height: 235px;
+    border: 16px solid rgba(255, 255, 255, 0.48);
+    border-radius: 50%;
+    content: "";
+    transform: rotate(14deg);
+  }
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    top: 108px;
+    right: 28px;
+    width: 64px;
+    height: 64px;
+    border: 5px solid $accent;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.45);
+    box-shadow: 13px 16px 0 -4px rgba(255, 255, 255, 0.74);
+    content: "";
+    transform: rotate(17deg);
+  }
+
+  &__copy {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 310px;
+    min-width: 0;
+  }
+
+  &__copy > p {
+    margin: 0;
+    color: $text;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+  }
+
+  h1 {
+    margin: 0 0 9px;
+    color: $text;
+    font-family: $heading;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.18;
+    white-space: nowrap;
+    text-shadow: 3px 3px 0 rgba(255, 255, 255, 0.72);
+
+    span {
+      color: $accent;
+      font-size: 32px;
+    }
+  }
+
+  &__subcopy {
+    width: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: $text !important;
+    background: transparent;
+    display: inline-block;
+    padding: 4px 9px;
+    border: 2px solid rgba(53, 59, 96, 0.15);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.62);
+    font-size: 11px !important;
+    letter-spacing: 0.02em !important;
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 17px;
+    padding: 10px 12px 10px 16px;
+    border: 2px solid rgba(53, 59, 96, 0.12);
+    border-radius: 24px;
+    color: $text;
+    background: $white;
+    box-shadow: 4px 5px 0 rgba(53, 59, 96, 0.15);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+
+    span {
+      display: grid;
+      width: 17px;
+      height: 17px;
+      place-items: center;
+      border-radius: 50%;
+      color: $white;
+      background: $accent;
+    }
+
+    svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+  }
+
+  &__spark {
+    position: absolute;
+    z-index: 2;
+    color: $accent;
+    font-size: 28px;
+    line-height: 1;
+    text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.78);
+  }
+
+  &__spark--one {
+    top: 86px;
+    right: 44px;
+  }
+
+  &__spark--two {
+    right: 35px;
+    bottom: 45px;
+    font-size: 34px;
+  }
+
+  &__spark--three {
+    top: 199px;
+    right: 97px;
+    font-size: 24px;
+  }
+}
+
+.home_content {
+  position: relative;
+  z-index: 3;
+  margin-top: -25px;
+  padding: 21px 17px 10px;
+  border-radius: 29px 29px 0 0;
+  background:
+    radial-gradient(circle, #ff86c1 0 2px, transparent 2.5px) 0 0 / 18px 18px,
+    radial-gradient(circle, #78caff 0 2px, transparent 2.5px) 9px 9px / 18px 18px,
+    repeating-linear-gradient(45deg, transparent 0 12px, rgba(255, 235, 109, 0.2) 12px 16px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9), $soft 100%);
+
+  > :not(.home_confetti) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.home_confetti {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  &__item {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    border: 2px solid $text;
+    color: $text;
+    font-family: $heading;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  &__item--heart {
+    top: 106px;
+    right: -8px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: #ff4da6;
+    background: #ffddf0;
+    font-size: 29px;
+    transform: rotate(19deg);
+  }
+
+  &__item--live {
+    top: 414px;
+    left: -21px;
+    padding: 6px 24px;
+    border-radius: 4px;
+    background: #ffed55;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    transform: rotate(-28deg);
+  }
+
+  &__item--star {
+    top: 545px;
+    right: -4px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #79cbff;
+    font-size: 22px;
+    transform: rotate(22deg);
+  }
+
+  &__item--oshi {
+    top: 760px;
+    left: -13px;
+    padding: 8px 15px;
+    border-radius: 16px;
+    background: #ff95c9;
+    font-size: 15px;
+    transform: rotate(-13deg);
+  }
+
+  &__item--ribbon {
+    right: 11px;
+    bottom: 138px;
+    width: 45px;
+    height: 45px;
+    border-radius: 50% 8px 50% 8px;
+    background: #c1a0ff;
+    font-size: 25px;
+    transform: rotate(35deg);
+  }
+}
+
+.home_welcome {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 9px;
+  color: $accent;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  transform: rotate(-1deg);
+
+  span {
+    color: $accent_sub;
+    font-size: 15px;
+  }
+}
+
+.app_search--home {
+  grid-template-columns: 29px 1fr 38px;
+  height: 52px;
+  padding: 0 7px 0 15px;
+  border: 3px solid $accent;
+  border-radius: 26px;
+  box-shadow: 4px 5px 0 $accent_sub;
+
+  > .app_search__icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: $text;
+    stroke-linecap: round;
+    stroke-width: 2.5;
+    opacity: 0.58;
+  }
+
+  input {
+    color: $text;
+    font-family: $heading;
+    font-size: 12px;
+  }
+
+  input::placeholder {
+    color: #aaa0b9;
+  }
+
+  button {
+    position: relative;
+    display: grid;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    place-items: center;
+    background: linear-gradient(135deg, $accent, $accent_sub);
+    box-shadow: 0 4px 10px rgba(211, 120, 180, 0.3);
+    cursor: pointer;
+
+    svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: $text;
+      stroke-linecap: round;
+      stroke-width: 2.5;
+    }
+  }
+}
+
+.home_section {
+  margin-top: 27px;
+
+  &__heading {
+    margin: 0 5px 13px;
+    transform: rotate(-2deg);
+  }
+
+  &__eyebrow {
+    margin: 0 0 1px;
+    color: $accent;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+  }
+
+  h2 {
+    margin: 0;
+    color: $text;
+    font-family: $heading;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-shadow:
+      2px 2px 0 #fff,
+      4px 4px 0 rgba(255, 129, 195, 0.28);
+
+    span {
+      margin-right: 5px;
+      color: $accent;
+    }
+  }
+}
+
+.home_categories .search_choices {
+  gap: 12px;
+  padding: 0;
+}
+
+.home_categories .search_choice {
+  position: relative;
+  grid-template-rows: 81px 25px auto;
+  min-height: 159px;
+  padding: 9px 8px;
+  border: 3px solid $accent;
+  border-radius: 19px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), $main);
+  box-shadow:
+    5px 6px 0 $accent_sub,
+    -3px -3px 0 #ffed55;
+  transform: rotate(-3deg);
+  overflow: hidden;
+
+  &::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 7px;
+    background: repeating-linear-gradient(90deg, $accent 0 8px, $accent_sub 8px 16px);
+    content: "";
+  }
+
+  &--goods {
+    border-color: $accent_sub;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), $gradient_end);
+    box-shadow:
+      -5px 6px 0 $accent,
+      3px -3px 0 #79cbff;
+    transform: rotate(3deg);
+
+    &::before {
+      background: repeating-linear-gradient(90deg, $accent_sub 0 8px, $accent 8px 16px);
+    }
+  }
+
+  &__visual {
+    width: 73px;
+    height: 73px;
+    margin-bottom: 4px;
+    border: 4px solid $white;
+    box-shadow: 3px 4px 0 rgba(53, 59, 96, 0.16);
+  }
+
+  &__label {
+    color: $text;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  small {
+    margin-top: 1px;
+    color: #76728e;
+    font-size: 10px;
+    line-height: 14px;
+  }
+
+  &__arrow {
+    position: absolute;
+    right: 9px;
+    bottom: 6px;
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border-radius: 50%;
+    color: $text;
+    background: $accent;
+    font-size: 24px;
+    line-height: 1;
+  }
+}
+
+.home_feature {
+  position: relative;
+  display: flex;
+  min-height: 128px;
+  align-items: center;
+  margin-top: 26px;
+  padding: 17px 28px 15px 18px;
+  border-radius: 21px;
+  color: $text;
+  background: linear-gradient(125deg, $main 0%, $accent_sub 100%);
+  box-shadow: 0 9px 20px rgba(190, 126, 178, 0.16);
+  overflow: hidden;
+  text-decoration: none;
+
+  &::after {
+    position: absolute;
+    right: -42px;
+    bottom: -48px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.28);
+    content: "";
+  }
+
+  &::before {
+    position: absolute;
+    z-index: 2;
+    inset: 0 auto 0 0;
+    width: 67%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.83), rgba(255, 255, 255, 0.46));
+    content: "";
+  }
+
+  &__copy {
+    position: relative;
+    z-index: 3;
+  }
+
+  &__copy > span,
+  &__copy small {
+    display: block;
+    color: $text;
+    font-size: 9px;
+    line-height: 1.5;
+  }
+
+  &__copy strong {
+    display: block;
+    margin: 2px 0 3px;
+    color: $text;
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  img {
+    position: absolute;
+    z-index: 1;
+    top: -44px;
+    right: -19px;
+    width: 160px;
+    height: 184px;
+    object-fit: cover;
+    object-position: 100% 52%;
+    mix-blend-mode: normal;
+    opacity: 0.9;
+    transform: rotate(-8deg);
+  }
+
+  &__arrow {
+    position: absolute;
+    z-index: 3;
+    right: 12px;
+    display: grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    border-radius: 50%;
+    color: $text;
+    background: rgba(255, 255, 255, 0.86);
+    font-size: 24px;
+    line-height: 1;
+  }
+}
+
+.home_keywords {
+  margin-top: 29px;
+
+  .search_chips {
+    gap: 8px;
+  }
+
+  .search_chips a {
+    min-height: 31px;
+    padding: 4px 12px;
+    border: 2px solid $accent;
+    border-radius: 16px 8px 16px 8px;
+    color: $text;
+    background: $white;
+    box-shadow: 2px 3px 0 $accent_sub;
+    font-size: 11px;
+    transform: rotate(-1deg);
+
+    &:nth-child(even) {
+      border-color: $accent_sub;
+      background: $main;
+      box-shadow: 2px 3px 0 $accent;
+      transform: rotate(1deg);
+    }
+  }
+}
+
+.home_checklist {
+  position: relative;
+  display: block;
+  margin: 34px 3px 0;
+  padding: 16px 15px 15px;
+  border: 3px solid $text;
+  border-radius: 12px 26px 12px 26px;
+  color: $text;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.72) 0 2px, transparent 2.5px) 0 0 / 14px 14px,
+    linear-gradient(135deg, $main, $gradient_end);
+  box-shadow:
+    6px 7px 0 $accent,
+    -4px -4px 0 #ffed55;
+  overflow: hidden;
+  text-decoration: none;
+  transform: rotate(1deg);
+
+  &::before {
+    position: absolute;
+    top: -18px;
+    right: 29px;
+    width: 46px;
+    height: 46px;
+    border: 3px solid $text;
+    border-radius: 50%;
+    background: $accent;
+    content: "";
+  }
+
+  &__heading {
+    position: relative;
+    z-index: 1;
+  }
+
+  &__heading > span {
+    display: inline-grid;
+    width: 27px;
+    height: 27px;
+    margin-bottom: 3px;
+    place-items: center;
+    border: 2px solid $text;
+    border-radius: 9px;
+    background: $accent_sub;
+    font-size: 16px;
+    transform: rotate(-8deg);
+  }
+
+  p,
+  strong {
+    display: block;
+    margin: 0;
+  }
+
+  p {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  strong {
+    margin-top: 1px;
+    font-family: $heading;
+    font-size: 18px;
+    line-height: 1.35;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 11px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 4px 8px;
+    border: 2px solid $text;
+    border-radius: 12px 5px 12px 5px;
+    background: $white;
+    font-size: 10px;
+    font-weight: 700;
+
+    span {
+      margin-right: 3px;
+      color: $accent;
+    }
+  }
+
+  &__go {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    display: grid;
+    width: 31px;
+    height: 31px;
+    place-items: center;
+    border: 2px solid $text;
+    border-radius: 50%;
+    background: $accent;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+  }
+}
+
+.home_note {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 30px;
+  padding: 16px;
+  border: 3px solid $accent_sub;
+  border-radius: 24px 12px 24px 12px;
+  background: linear-gradient(125deg, $main, rgba(255, 255, 255, 0.94));
+  box-shadow:
+    5px 5px 0 $accent,
+    -3px -3px 0 #79cbff;
+  transform: rotate(-2deg);
+
+  &__icon {
+    display: grid;
+    width: 35px;
+    height: 35px;
+    flex: none;
+    place-items: center;
+    border-radius: 13px;
+    color: $white;
+    background: linear-gradient(135deg, $accent, $accent_sub);
+    font-size: 23px;
+  }
+
+  strong {
+    font-size: 12px;
+  }
+
+  p {
+    margin: 1px 0 0;
+    color: #7c768c;
+    font-size: 9px;
+    line-height: 1.5;
+  }
+}
+
+// Intentionally collage-like home layout: all existing content stays, but the cards no longer
+// follow a conventional vertical stack.
+.app_shell--home {
+  // The top of the page becomes a small concert stage.  These details only
+  // decorate the existing home content, so every current route and control stays intact.
+  .oshi_hero {
+    min-height: 404px;
+    padding-top: 122px;
+    color: #fff;
+    background:
+      radial-gradient(ellipse at 18% -12%, rgba(255, 235, 103, 0.98) 0 7%, transparent 23%),
+      radial-gradient(ellipse at 87% 5%, rgba(115, 221, 255, 0.9) 0 7%, transparent 25%),
+      radial-gradient(ellipse at 56% 100%, rgba(255, 98, 182, 0.95) 0 3%, transparent 34%),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 34px),
+      linear-gradient(155deg, #29254f 0%, #573675 44%, #ee70ae 100%);
+    box-shadow: inset 0 -20px 0 rgba(39, 30, 79, 0.22);
+
+    &::before {
+      z-index: -1;
+      top: 65px;
+      right: -38px;
+      width: 224px;
+      height: 224px;
+      border: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 25deg,
+        transparent 0deg 20deg,
+        rgba(255, 255, 255, 0.26) 21deg 34deg,
+        transparent 35deg 74deg,
+        rgba(128, 228, 255, 0.4) 75deg 90deg,
+        transparent 91deg 140deg,
+        rgba(255, 235, 102, 0.4) 141deg 158deg,
+        transparent 159deg 360deg
+      );
+      box-shadow: none;
+      transform: rotate(0deg);
+    }
+
+    &::after {
+      right: -88px;
+      bottom: -124px;
+      width: 350px;
+      height: 206px;
+      border: 0;
+      border-radius: 50% 50% 0 0;
+      background:
+        radial-gradient(circle at 18% 34%, #ffed55 0 4px, transparent 5px),
+        radial-gradient(circle at 38% 16%, #ff85c2 0 5px, transparent 6px),
+        radial-gradient(circle at 58% 39%, #8fdaff 0 4px, transparent 5px),
+        radial-gradient(circle at 78% 20%, #c9aeff 0 5px, transparent 6px),
+        linear-gradient(180deg, rgba(44, 31, 80, 0.88), rgba(29, 25, 56, 0.98));
+      box-shadow: 0 -10px 0 rgba(255, 255, 255, 0.12);
+      transform: rotate(0deg);
+    }
+
+    &__copy > p {
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(36, 25, 77, 0.5);
+    }
+
+    h1 {
+      color: #fff;
+      font-size: clamp(39px, 10vw, 48px);
+      letter-spacing: 0.04em;
+      text-shadow:
+        3px 3px 0 #ff5da8,
+        6px 6px 0 rgba(37, 28, 78, 0.48);
+
+      span {
+        color: #ffed55;
+        text-shadow: none;
+      }
+    }
+
+    &__subcopy {
+      border-color: rgba(255, 255, 255, 0.75);
+      color: #fff !important;
+      background: rgba(41, 32, 83, 0.44);
+      box-shadow: 3px 3px 0 rgba(20, 15, 55, 0.25);
+      backdrop-filter: blur(4px);
+    }
+
+    &__button {
+      border-color: #fff;
+      color: #fff;
+      background: linear-gradient(110deg, #ff4fa1, #a76cff);
+      box-shadow: 5px 6px 0 #27204d;
+
+      span {
+        color: $text;
+        background: #ffed55;
+      }
+    }
+
+    &__spark {
+      color: #ffed55;
+      text-shadow: 2px 2px 0 #55356f;
+    }
+  }
+
+  .home_content {
+    margin-top: -31px;
+    padding: 17px 13px 20px;
+    border-radius: 38px 38px 0 0;
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.58) 1px, transparent 1px) 0 0 / 18px 18px,
+      linear-gradient(rgba(255, 255, 255, 0.58) 1px, transparent 1px) 0 0 / 18px 18px,
+      linear-gradient(180deg, #fff9fd 0%, #f3f5ff 100%);
+    box-shadow: 0 -8px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  .home_welcome {
+    justify-content: flex-start;
+    margin: 0 15px 3px;
+    font-size: 11px;
+    transform: rotate(-4deg);
+  }
+
+  .app_search--home {
+    width: calc(100% - 18px);
+    margin-left: 8px;
+    transform: rotate(2deg);
+  }
+
+  .home_categories {
+    position: relative;
+    margin: 38px 0 0;
+    padding: 21px 14px 27px;
+    border: 3px solid $text;
+    border-radius: 31px 9px 31px 9px;
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.25) 50%, transparent 50%) 0 0 / 16px 16px,
+      radial-gradient(circle at 18% 20%, rgba(255, 237, 85, 0.9) 0 2px, transparent 3px) 0 0 / 18px
+        18px,
+      linear-gradient(135deg, #ff71b2, #9b72dd 52%, #55c8ff);
+    box-shadow: 8px 8px 0 #ffed55;
+    transform: rotate(-1deg);
+
+    &::before {
+      position: absolute;
+      top: -16px;
+      right: 18px;
+      padding: 5px 12px;
+      border: 2px solid $text;
+      border-radius: 12px;
+      color: $text;
+      background: #ffed55;
+      content: "FIND YOUR OSHI!";
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      transform: rotate(8deg);
+    }
+
+    .home_section__heading {
+      margin: 0 4px 18px;
+    }
+
+    .home_section__eyebrow {
+      color: $text;
+    }
+
+    .search_choices {
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 8px;
+    }
+
+    .search_choice {
+      min-height: 176px;
+      border-color: $text;
+      background: #fff8fd;
+      box-shadow: 5px 6px 0 #ff5eab;
+      transform: rotate(-4deg) translateY(3px);
+
+      &--goods {
+        margin-top: 20px;
+        background: #edfbff;
+        box-shadow: 5px 6px 0 #58bffc;
+        transform: rotate(4deg);
+      }
+    }
+  }
+
+  .home_checklist {
+    margin: 34px 11px 0 0;
+    border-radius: 8px 35px 8px 35px;
+    background:
+      repeating-linear-gradient(135deg, transparent 0 10px, rgba(255, 255, 255, 0.24) 10px 15px),
+      #ffed55;
+    box-shadow:
+      10px 8px 0 #6ac7ff,
+      inset 0 0 0 5px rgba(255, 255, 255, 0.42);
+    transform: rotate(3deg);
+
+    &::before {
+      right: 18px;
+      background: #ff5cac;
+      transform: rotate(22deg);
+    }
+
+    li:nth-child(1) {
+      background: #ffcbdf;
+      transform: rotate(-3deg);
+    }
+
+    li:nth-child(2) {
+      background: #cbb9ff;
+      transform: rotate(2deg);
+    }
+
+    li:nth-child(3) {
+      background: #a9e9ff;
+      transform: rotate(-1deg);
+    }
+  }
+
+  .home_keywords {
+    margin: 49px -13px 0;
+    padding: 23px 18px 25px;
+    border-block: 3px solid $text;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255, 237, 85, 0.82) 0 2px, transparent 3px) 0 0 / 24px
+        24px,
+      radial-gradient(circle at 83% 62%, rgba(121, 203, 255, 0.8) 0 2px, transparent 3px) 0 0 / 27px
+        27px,
+      linear-gradient(135deg, #242044, #41346e 55%, #273f77);
+    transform: rotate(-1deg);
+
+    .home_section__heading {
+      margin-left: 2px;
+    }
+
+    h2 {
+      color: #fff;
+      text-shadow: 3px 3px 0 #ff59a9;
+
+      span {
+        color: #ffed55;
+      }
+    }
+
+    .search_chips {
+      gap: 11px 8px;
+    }
+
+    .search_chips a {
+      border-color: #fff;
+      color: $text;
+      background: #ffed55;
+      box-shadow: 3px 4px 0 #ff5eab;
+      transform: rotate(-3deg);
+
+      &:nth-child(even) {
+        border-color: #fff;
+        background: #8fd7ff;
+        box-shadow: 3px 4px 0 #c59bff;
+        transform: rotate(3deg);
+      }
+    }
+  }
+
+  .home_note {
+    margin: 37px 8px 4px;
+    border-color: $text;
+    border-radius: 35px 7px 35px 7px;
+    background: #ffb2d6;
+    box-shadow: 8px 8px 0 #c1a0ff;
+    transform: rotate(2deg);
+
+    &__icon {
+      border: 2px solid $text;
+      background: #ffed55;
+      transform: rotate(-12deg);
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .app_shell--home .oshi_hero {
+    min-height: 455px;
+    padding: 142px max(48px, 10vw) 52px;
+
+    &__copy {
+      max-width: 480px;
+    }
+
+    h1 {
+      font-size: 56px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app_shell--home * {
+    scroll-behavior: auto;
   }
 }
 
@@ -6342,5 +8261,549 @@ select:not([multiple])[size="1"] {
   select:not([multiple])[size="1"] {
     appearance: auto;
     background-image: none;
+  }
+}
+
+// Home only: an intentionally loud concert-flyer collage. The functional cards retain
+// their order and their links; decoration is kept in the aria-hidden confetti layer.
+.app_shell--home {
+  background: #231d4c;
+
+  .app_header {
+    background: linear-gradient(180deg, rgba(35, 29, 76, 0.98), rgba(35, 29, 76, 0));
+
+    &__logo {
+      filter: drop-shadow(0 3px 0 #ffed55) drop-shadow(3px 5px 0 #ff5da9);
+    }
+  }
+
+  .oshi_hero {
+    min-height: 428px;
+    clip-path: polygon(0 0, 100% 0, 100% 91%, 93% 96%, 77% 91%, 60% 98%, 39% 92%, 20% 98%, 0 91%);
+
+    &__copy {
+      transform: rotate(-2deg);
+    }
+
+    &__button {
+      transform: rotate(3deg) scale(1.04);
+    }
+
+    &__spark--one {
+      top: 91px;
+      right: 25px;
+      color: #73dcff;
+      font-size: 38px;
+      transform: rotate(17deg);
+    }
+
+    &__spark--two {
+      right: 17px;
+      bottom: 91px;
+      color: #ffed55;
+      font-size: 45px;
+    }
+
+    &__spark--three {
+      top: 250px;
+      right: 118px;
+      color: #ffb0d2;
+      transform: rotate(-24deg);
+    }
+  }
+
+  .home_content {
+    margin-top: -45px;
+    padding-top: 31px;
+    border-radius: 50px 13px 0 0;
+    background:
+      repeating-linear-gradient(47deg, transparent 0 17px, rgba(255, 86, 174, 0.13) 18px 20px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.62) 1px, transparent 1px) 0 0 / 18px 18px,
+      #f6f1ff;
+  }
+
+  .home_welcome {
+    margin-left: 28px;
+    color: #ff3d99;
+    font-size: 12px;
+    letter-spacing: 0.19em;
+    text-shadow: 1px 1px #fff;
+    transform: rotate(-7deg);
+  }
+
+  .app_search--home {
+    width: calc(100% - 32px);
+    margin-left: 16px;
+    border-width: 4px;
+    border-radius: 8px 27px 8px 27px;
+    box-shadow:
+      7px 7px 0 #ffed55,
+      11px 11px 0 #6ccfff;
+    transform: rotate(3deg);
+  }
+
+  .home_categories {
+    margin: 55px -4px 0 9px;
+    padding: 25px 12px 39px;
+    border-width: 4px;
+    border-radius: 40px 4px 27px 4px;
+    box-shadow:
+      11px 11px 0 #ffed55,
+      -7px -7px 0 #69d2ff;
+    transform: rotate(-3deg);
+
+    &::before {
+      top: -20px;
+      right: 6px;
+      border-width: 3px;
+      box-shadow: 4px 4px 0 #ff4fa1;
+      transform: rotate(13deg) scale(1.1);
+    }
+
+    .home_section__heading {
+      transform: rotate(3deg);
+    }
+
+    .search_choices {
+      gap: 3px;
+    }
+
+    .search_choice {
+      min-height: 188px;
+      border-width: 4px;
+      box-shadow:
+        7px 8px 0 #ff449d,
+        -2px -5px 0 #ffed55;
+      transform: rotate(-7deg) translateY(8px);
+
+      &--goods {
+        margin-top: 30px;
+        box-shadow:
+          7px 8px 0 #3dbff7,
+          -2px -5px 0 #d2aaff;
+        transform: rotate(8deg) translateX(-3px);
+      }
+
+      &__visual {
+        transform: rotate(8deg);
+      }
+    }
+  }
+
+  .home_checklist {
+    margin: 49px -3px 0 11px;
+    padding: 21px 15px 19px;
+    border-width: 4px;
+    border-radius: 2px 42px 2px 42px;
+    box-shadow:
+      12px 11px 0 #ff499e,
+      -6px -6px 0 #71d4ff;
+    transform: rotate(6deg);
+
+    &__heading {
+      transform: rotate(-4deg);
+    }
+
+    ul {
+      gap: 9px 4px;
+      transform: rotate(-2deg);
+    }
+  }
+
+  .home_keywords {
+    margin-top: 63px;
+    padding: 28px 18px 36px;
+    border-top-width: 5px;
+    border-bottom-width: 5px;
+    clip-path: polygon(
+      0 5%,
+      8% 0,
+      17% 5%,
+      26% 0,
+      35% 5%,
+      44% 0,
+      53% 5%,
+      62% 0,
+      71% 5%,
+      80% 0,
+      89% 5%,
+      100% 0,
+      100% 95%,
+      91% 100%,
+      82% 95%,
+      73% 100%,
+      64% 95%,
+      55% 100%,
+      46% 95%,
+      37% 100%,
+      28% 95%,
+      19% 100%,
+      10% 95%,
+      0 100%
+    );
+    transform: rotate(-3deg) scale(1.03);
+
+    .home_section__heading {
+      transform: rotate(2deg);
+    }
+
+    .search_chips {
+      gap: 14px 7px;
+    }
+
+    .search_chips a {
+      min-height: 36px;
+      border-width: 3px;
+      box-shadow: 5px 5px 0 #ff4fa1;
+      transform: rotate(-6deg);
+
+      &:nth-child(even) {
+        box-shadow: 5px 5px 0 #d1a5ff;
+        transform: rotate(5deg) translateY(4px);
+      }
+    }
+  }
+
+  .home_note {
+    margin: 50px -1px 12px 13px;
+    padding: 19px 14px;
+    border-width: 4px;
+    border-radius: 40px 3px 40px 3px;
+    box-shadow:
+      10px 10px 0 #ffed55,
+      -5px -5px 0 #5cccf8;
+    transform: rotate(5deg);
+  }
+
+  .home_confetti {
+    overflow: visible;
+
+    &__item {
+      z-index: 4;
+      border-width: 3px;
+      box-shadow: 3px 3px 0 rgba(53, 59, 96, 0.25);
+    }
+
+    &__item--heart {
+      top: 77px;
+      right: -10px;
+      transform: rotate(28deg) scale(1.18);
+    }
+
+    &__item--live {
+      top: 366px;
+      left: -27px;
+      transform: rotate(-35deg) scale(1.1);
+    }
+
+    &__item--star {
+      top: 600px;
+      right: -11px;
+      transform: rotate(33deg) scale(1.18);
+    }
+
+    &__item--oshi {
+      top: 945px;
+      left: -17px;
+      transform: rotate(-20deg) scale(1.1);
+    }
+
+    &__item--ribbon {
+      right: 1px;
+      bottom: 90px;
+      transform: rotate(55deg) scale(1.22);
+    }
+
+    &__item--ticket {
+      top: 244px;
+      right: -23px;
+      padding: 8px 20px;
+      border-radius: 4px;
+      background: #73d9ff;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      transform: rotate(75deg);
+    }
+
+    &__item--kiss {
+      top: 733px;
+      right: -4px;
+      width: 49px;
+      height: 49px;
+      border-radius: 50%;
+      color: #fff;
+      background: #ff4fa1;
+      font-size: 31px;
+      transform: rotate(-19deg);
+    }
+
+    &__item--burst {
+      top: 1235px;
+      left: -8px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #c5a3ff;
+      font-size: 29px;
+      transform: rotate(23deg);
+    }
+
+    &__item--call {
+      top: 1415px;
+      right: -20px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      color: #fff;
+      background: #ff4fa1;
+      font-size: 10px;
+      transform: rotate(-12deg);
+    }
+
+    &__item--tape {
+      top: 1630px;
+      left: -17px;
+      padding: 6px 17px;
+      border-radius: 2px;
+      background: #ffed55;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      transform: rotate(-29deg);
+    }
+
+    &__item--mini_star {
+      top: 1880px;
+      right: 4px;
+      width: 33px;
+      height: 33px;
+      border-radius: 9px;
+      background: #73d9ff;
+      font-size: 19px;
+      transform: rotate(22deg);
+    }
+
+    &__item--mini_heart {
+      top: 2070px;
+      left: -2px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      color: #ff3d99;
+      background: #ffcee4;
+      font-size: 26px;
+      transform: rotate(-20deg);
+    }
+  }
+
+  .app_footer {
+    border-top: 5px solid #ffed55;
+    color: #fff;
+    background:
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 0 8px, transparent 8px 16px),
+      #30265d;
+  }
+}
+
+// Final home treatment: deliberately vibrant, but with straight, easy-to-scan blocks.
+.app_shell--home {
+  .oshi_hero {
+    clip-path: none;
+
+    &__copy,
+    &__button,
+    &__spark--one,
+    &__spark--two,
+    &__spark--three {
+      transform: none;
+    }
+
+    &__copy {
+      padding: 13px 14px 16px;
+      border: 3px solid rgba(255, 255, 255, 0.72);
+      border-radius: 18px;
+      background: rgba(42, 31, 86, 0.36);
+      box-shadow:
+        0 0 0 6px rgba(255, 95, 172, 0.3),
+        0 0 30px rgba(255, 224, 102, 0.4);
+      backdrop-filter: blur(4px);
+    }
+
+    &__button {
+      border-radius: 10px;
+      box-shadow:
+        5px 5px 0 #27204d,
+        0 0 17px rgba(255, 237, 85, 0.58);
+    }
+
+    &__spark--one {
+      top: 82px;
+      right: 24px;
+    }
+
+    &__spark--two {
+      right: 28px;
+      bottom: 90px;
+    }
+
+    &__spark--three {
+      top: 210px;
+      right: 104px;
+    }
+  }
+
+  .home_content {
+    margin-top: -27px;
+    border-radius: 34px 34px 0 0;
+  }
+
+  .home_welcome,
+  .app_search--home,
+  .home_categories,
+  .home_categories .home_section__heading,
+  .home_categories .search_choice,
+  .home_categories .search_choice--goods,
+  .home_categories .search_choice__visual,
+  .home_checklist,
+  .home_checklist__heading,
+  .home_checklist ul,
+  .home_keywords,
+  .home_keywords .home_section__heading,
+  .home_keywords .search_chips a,
+  .home_note,
+  .home_confetti__item {
+    transform: none;
+  }
+
+  .home_welcome {
+    justify-content: center;
+    margin: 0 0 8px;
+    padding: 5px 12px;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: 0 3px 0 #ffc1dc;
+  }
+
+  .app_search--home {
+    width: 100%;
+    margin-left: 0;
+    border-radius: 15px;
+    box-shadow:
+      0 6px 0 #ffed55,
+      0 11px 0 #7bd8ff;
+  }
+
+  .home_categories {
+    margin: 47px 0 0;
+    border-radius: 27px;
+    box-shadow:
+      0 8px 0 #ffed55,
+      0 14px 0 #72d3ff;
+
+    &::before {
+      top: -18px;
+      right: 50%;
+      box-shadow: 0 4px 0 #ff4fa1;
+      transform: translateX(50%);
+    }
+
+    .home_section__heading {
+      text-align: center;
+    }
+
+    .search_choices {
+      gap: 10px;
+    }
+
+    .search_choice,
+    .search_choice--goods {
+      margin-top: 0;
+      border-radius: 18px;
+      box-shadow:
+        0 6px 0 #ff4b9f,
+        0 0 0 4px rgba(255, 255, 255, 0.38);
+
+      &::before {
+        height: 8px;
+      }
+    }
+
+    .search_choice--goods {
+      box-shadow:
+        0 6px 0 #40c3fa,
+        0 0 0 4px rgba(255, 255, 255, 0.38);
+    }
+  }
+
+  .home_checklist {
+    margin: 44px 0 0;
+    border-radius: 22px;
+    box-shadow:
+      0 8px 0 #ff4b9f,
+      0 15px 0 #78d9ff;
+
+    &::before {
+      transform: none;
+    }
+  }
+
+  .home_keywords {
+    margin: 55px -13px 0;
+    clip-path: none;
+    border-radius: 0;
+    box-shadow: 0 8px 0 #ff4fa1;
+
+    .home_section__heading {
+      text-align: center;
+    }
+
+    .search_chips a,
+    .search_chips a:nth-child(even) {
+      border-radius: 9px;
+      box-shadow: 0 4px 0 #ff4fa1;
+    }
+
+    .search_chips a:nth-child(even) {
+      box-shadow: 0 4px 0 #c6a0ff;
+    }
+  }
+
+  .home_note {
+    margin: 47px 0 12px;
+    border-radius: 23px;
+    box-shadow:
+      0 7px 0 #ffed55,
+      0 13px 0 #59c9f7;
+  }
+
+  .home_confetti {
+    &__item {
+      box-shadow: 0 4px 0 rgba(53, 59, 96, 0.25);
+    }
+
+    &__item--heart {
+      right: -6px;
+    }
+
+    &__item--live {
+      left: -15px;
+    }
+
+    &__item--ticket {
+      right: -27px;
+    }
+
+    &__item--oshi,
+    &__item--burst,
+    &__item--tape,
+    &__item--mini_heart {
+      left: -13px;
+    }
+
+    &__item--star,
+    &__item--kiss,
+    &__item--call,
+    &__item--mini_star,
+    &__item--ribbon {
+      right: -7px;
+    }
   }
 }
