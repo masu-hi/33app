@@ -34,6 +34,17 @@ try {
   // テンプレートはプロジェクト内の定数。URLや利用者の入力はHTMLに差し込まない。
   document.body.innerHTML = markup;
 
+  const favoriteNav = document.querySelector("[data-favorite-nav]");
+  if (favoriteNav) {
+    const isFavoritesPage = page === "favorites.html";
+    favoriteNav.classList.toggle("is_current", isFavoritesPage);
+    if (isFavoritesPage) {
+      favoriteNav.setAttribute("aria-current", "page");
+    } else {
+      favoriteNav.removeAttribute("aria-current");
+    }
+  }
+
   for (const script of scripts) {
     if (script.startsWith("module:")) {
       await import(new URL(script.slice("module:".length), import.meta.url).href);
