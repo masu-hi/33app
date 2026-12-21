@@ -84,6 +84,90 @@ service cloud.firestore {
         allow delete: if isAdmin();
       }
 
+      // ゴール履歴はゲーム内の獲得記録。決済で使うクーポンの発行・使用権限とは分離。
+      function validSugorokuReceipt(receipt, count) {
+        return receipt is map
+          && receipt.keys().hasOnly(["id", "goalCount", "couponType", "discountYen", "acquiredAt", "expiresAt"])
+          && receipt.keys().hasAll(["id", "goalCount", "couponType", "discountYen", "acquiredAt", "expiresAt"])
+          && receipt.id == "sugoroku_goal_" + string(count)
+          && receipt.goalCount == count
+          && receipt.acquiredAt is string
+          && ((receipt.couponType == null && receipt.expiresAt == null && receipt.discountYen == 0)
+            || (receipt.couponType in ["discount_200", "discount_100", "discount_50", "free_shipping"]
+              && receipt.expiresAt is string
+              && ((receipt.couponType == "discount_200" && receipt.discountYen == 200)
+                || (receipt.couponType == "discount_100" && receipt.discountYen == 100)
+                || (receipt.couponType == "discount_50" && receipt.discountYen == 50)
+                || (receipt.couponType == "free_shipping" && receipt.discountYen == 0))))
+          && ((count == 1 && receipt.couponType == "discount_200")
+            || (count == 2 && receipt.couponType == "discount_100")
+            || (count == 3 && receipt.couponType == "discount_50")
+            || (count > 3 && count % 2 == 0 && receipt.couponType == null)
+            || (count == 5 && receipt.couponType == "free_shipping")
+            || (count >= 7 && count % 2 == 1 && receipt.couponType != null));
+      }
+
+      match /sugorokuProgress/{documentId} {
+        function validProgress(data) {
+          return documentId == "current"
+            && data.keys().hasAll(["schemaVersion", "revision", "course", "position", "goalCount", "round", "freeRoll", "completed", "lastGoalReceipt"])
+            && data.keys().hasOnly(["schemaVersion", "revision", "course", "position", "goalCount", "round", "freeRoll", "completed", "lastGoalReceipt"])
+            && data.schemaVersion == 1
+            && data.revision is int && data.revision >= 0
+            && data.course is map
+            && data.course.keys().hasAll(["id", "goalPosition"])
+            && data.course.keys().hasOnly(["id", "goalPosition"])
+            && data.course.id is string && data.course.id.size() > 0
+            && data.course.goalPosition is int && data.course.goalPosition > 0
+            && data.position is int && data.position >= 0 && data.position <= data.course.goalPosition
+            && data.goalCount is int && data.goalCount >= 0
+            && data.round is int && data.round >= 1
+            && data.freeRoll is bool && data.completed is bool
+            && data.round == data.goalCount + (data.completed ? 0 : 1)
+            && (!data.completed || data.position == data.course.goalPosition);
+        }
+
+        function validTransition() {
+          let before = resource.data;
+          let after = request.resource.data;
+          return after.revision == before.revision + 1
+            && (
+              (!before.completed && !after.completed
+                && after.course == before.course && after.round == before.round
+                && after.goalCount == before.goalCount && after.lastGoalReceipt == before.lastGoalReceipt)
+              || (!before.completed && after.completed
+                && before.position == before.course.goalPosition && after.course == before.course
+                && after.goalCount == before.goalCount + 1 && after.round == before.round
+                && after.freeRoll == false
+                && validSugorokuReceipt(after.lastGoalReceipt, after.goalCount)
+                && getAfter(/databases/$(database)/documents/users/$(userId)/sugorokuGoals/$(after.lastGoalReceipt.id)).data == after.lastGoalReceipt)
+              || (before.completed && !after.completed
+                && after.round == before.round + 1 && after.goalCount == before.goalCount
+                && after.position == 0 && after.freeRoll == false
+                && after.lastGoalReceipt == before.lastGoalReceipt)
+            );
+        }
+
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && validProgress(request.resource.data)
+          && request.resource.data.revision == 0 && request.resource.data.position == 0
+          && request.resource.data.goalCount == 0 && request.resource.data.round == 1
+          && request.resource.data.freeRoll == false && request.resource.data.completed == false
+          && request.resource.data.lastGoalReceipt == null;
+        allow update: if isOwner(userId) && validProgress(request.resource.data) && validTransition();
+        allow delete: if false;
+      }
+
+      match /sugorokuGoals/{receiptId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && validSugorokuReceipt(request.resource.data, request.resource.data.goalCount)
+          && receiptId == request.resource.data.id
+          && getAfter(/databases/$(database)/documents/users/$(userId)/sugorokuProgress/current).data.completed == true
+          && getAfter(/databases/$(database)/documents/users/$(userId)/sugorokuProgress/current).data.lastGoalReceipt == request.resource.data;
+        allow update, delete: if false;
+      }
+
       match /countdown/{documentId} {
         function validCountdown() {
           let data = request.resource.data;
