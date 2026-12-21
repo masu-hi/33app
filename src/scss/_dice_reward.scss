@@ -1,0 +1,266 @@
+.dice_reward_dialog {
+  position: fixed;
+  inset: 0;
+  width: min(390px, calc(100% - 32px));
+  max-width: 390px;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  margin: auto;
+  overflow: visible;
+  border: 0;
+  color: #353b60;
+  background: transparent;
+  font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+  text-align: center;
+
+  &::backdrop {
+    background: rgb(53 59 96 / 42%);
+    backdrop-filter: blur(7px);
+  }
+
+  &[open] {
+    display: block;
+  }
+
+  &__card {
+    position: relative;
+    display: flex;
+    min-height: 480px;
+    padding: 28px 24px 24px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid #fff;
+    border-radius: 28px;
+    background: linear-gradient(150deg, #fff 4%, #fbf1ff 62%, #eef7ff 100%);
+    box-shadow:
+      0 18px 56px rgb(53 59 96 / 24%),
+      7px 7px 0 #ff4fa1,
+      11px 11px 0 #ffed55;
+    animation: dice_reward_card_enter 420ms cubic-bezier(0.18, 0.8, 0.25, 1.15) both;
+  }
+
+  &__close {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    color: #51466f;
+    background: #fff;
+    box-shadow: 0 2px 10px rgb(53 59 96 / 12%);
+    font: inherit;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  &__visual {
+    position: relative;
+    display: grid;
+    width: 190px;
+    height: 178px;
+    margin: 0 auto 4px;
+    place-items: center;
+
+    &::before {
+      position: absolute;
+      width: 142px;
+      height: 142px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f8e9ff, #e8f5ff);
+      content: "";
+    }
+  }
+
+  &__dice {
+    position: relative;
+    z-index: 1;
+    width: 158px;
+    height: 158px;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 8px rgb(116 70 150 / 20%));
+    animation: dice_reward_dice_pop 780ms 90ms cubic-bezier(0.18, 0.8, 0.25, 1.15) both;
+  }
+
+  &__sparkle {
+    position: absolute;
+    z-index: 2;
+    color: #ff83bf;
+    font-size: 25px;
+    animation: dice_reward_sparkle 900ms ease-out both;
+
+    &--top_left {
+      top: 20px;
+      left: 18px;
+    }
+
+    &--top_right {
+      top: 16px;
+      right: 15px;
+      color: #a37bd3;
+      animation-delay: 100ms;
+    }
+
+    &--bottom_left {
+      bottom: 20px;
+      left: 24px;
+      color: #77a9e3;
+      animation-delay: 180ms;
+    }
+
+    &--bottom_right {
+      right: 20px;
+      bottom: 25px;
+      color: #f0ad54;
+      animation-delay: 240ms;
+    }
+  }
+
+  &__label {
+    margin: 2px 0 8px;
+    color: #8755a8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  &__heading {
+    margin: 0;
+    color: #353b60;
+    font-size: clamp(20px, 5.5vw, 24px);
+    line-height: 1.5;
+  }
+
+  &__amount {
+    display: flex;
+    min-width: 124px;
+    min-height: 58px;
+    padding: 8px 18px;
+    margin: 14px 0 10px;
+    align-items: baseline;
+    justify-content: center;
+    gap: 5px;
+    border: 2px solid #dcb4eb;
+    border-radius: 18px;
+    color: #ca438f;
+    background: #fff;
+    box-shadow: 3px 4px 0 #ffe38d;
+
+    strong {
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    span {
+      font-size: 15px;
+      font-weight: 700;
+    }
+  }
+
+  &__description {
+    max-width: 280px;
+    margin: 0 0 20px;
+    color: #514b6d;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  &__dismiss {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 24px;
+    color: #fff;
+    background: linear-gradient(100deg, #a277c8, #e66bab);
+    box-shadow: 0 4px 0 #b84d95;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #b84d95;
+    }
+  }
+}
+
+@keyframes dice_reward_card_enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dice_reward_dice_pop {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) rotate(-24deg) scale(0.55);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(-10px) rotate(10deg) scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+
+@keyframes dice_reward_sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-35deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.2) rotate(12deg);
+  }
+  100% {
+    opacity: 0.75;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (max-height: 580px) {
+  .dice_reward_dialog__card {
+    min-height: 0;
+    padding: 20px 24px;
+  }
+
+  .dice_reward_dialog__visual {
+    width: 145px;
+    height: 130px;
+  }
+
+  .dice_reward_dialog__visual::before {
+    width: 108px;
+    height: 108px;
+  }
+
+  .dice_reward_dialog__dice {
+    width: 120px;
+    height: 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dice_reward_dialog__card,
+  .dice_reward_dialog__dice,
+  .dice_reward_dialog__sparkle {
+    animation: none;
+  }
+}
