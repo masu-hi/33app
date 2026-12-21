@@ -41,27 +41,6 @@
     animation: dice_reward_card_enter 420ms cubic-bezier(0.18, 0.8, 0.25, 1.15) both;
   }
 
-  &__close {
-    position: absolute;
-    z-index: 1;
-    top: 12px;
-    right: 12px;
-    display: grid;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    place-items: center;
-    border: 0;
-    border-radius: 50%;
-    color: #51466f;
-    background: #fff;
-    box-shadow: 0 2px 10px rgb(53 59 96 / 12%);
-    font: inherit;
-    font-size: 28px;
-    line-height: 1;
-    cursor: pointer;
-  }
-
   &__visual {
     position: relative;
     display: grid;

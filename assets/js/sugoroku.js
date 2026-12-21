@@ -1,4 +1,13 @@
-// 画面確認用の状態です。ログイン報酬・注文・クーポンとの連携は別途実装します。
+import { getGoalReward } from "./sugoroku_rewards.js";
+
+const GOAL_POSITION = 45;
+const REWARD_STORAGE_KEY = "sugorokuProgress";
+const couponLabels = {
+  discount_200: "200円引き",
+  discount_100: "100円引き",
+  discount_50: "50円引き",
+  free_shipping: "送料無料",
+};
 const previewTiles = ["normal", "normal", "forward", "back", "normal", "mission", "again", "reset"];
 const tileLabels = {
   normal: "通常のマス",
@@ -7,8 +16,17 @@ const tileLabels = {
   mission: "ミッションマス",
   again: "もう一度振るマス",
   reset: "スタートに戻るマス",
+  goal: "ゴールマス",
 };
-const tileSymbols = { normal: "", forward: "→", back: "←", mission: "！", again: "↻", reset: "⌂" };
+const tileSymbols = {
+  normal: "",
+  forward: "→",
+  back: "←",
+  mission: "！",
+  again: "↻",
+  reset: "⌂",
+  goal: "★",
+};
 const tileMessages = {
   normal: ["ひと休みしながら、推し活を楽しもう♪"],
   again: [
@@ -43,7 +61,9 @@ const tileMessages = {
   ],
 };
 const tileTypeAt = (number) =>
-  previewTiles[((number % previewTiles.length) + previewTiles.length) % previewTiles.length];
+  number === GOAL_POSITION
+    ? "goal"
+    : previewTiles[((number % previewTiles.length) + previewTiles.length) % previewTiles.length];
 const track = document.querySelector("[data-track]");
 const rollButton = document.querySelector("[data-roll]");
 const rollLabel = document.querySelector("[data-roll-label]");
@@ -66,6 +86,15 @@ const missionFile = document.querySelector("[data-mission-file]");
 const missionPhoto = document.querySelector("[data-mission-photo]");
 const missionStatus = document.querySelector("[data-mission-status]");
 const completeMission = document.querySelector("[data-complete-mission]");
+const goalRewardDialog = document.querySelector("[data-goal-reward-dialog]");
+const goalLabel = document.querySelector("[data-goal-label]");
+const goalReward = document.querySelector("[data-goal-reward]");
+const goalRewardDescription = document.querySelector("#goal-reward-description");
+const couponDialog = document.querySelector("[data-coupon-dialog]");
+const couponCount = document.querySelector("[data-coupon-count]");
+const couponList = document.querySelector("[data-coupon-list]");
+const couponEmpty = document.querySelector("[data-coupon-empty]");
+const goalCountSummary = document.querySelector("[data-goal-count-summary]");
 const missionPhotos = new Map();
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let position = 0;
@@ -73,9 +102,38 @@ let stock = 20;
 let rolling = false;
 let freeRoll = false;
 let missionOffer = null;
+let rewardProgress = null;
+
+const isValidRewardProgress = (value) =>
+  value &&
+  Number.isSafeInteger(value.goalCount) &&
+  value.goalCount >= 0 &&
+  Array.isArray(value.coupons) &&
+  value.coupons.every(
+    (coupon) =>
+      Number.isSafeInteger(coupon.goalCount) &&
+      coupon.goalCount > 0 &&
+      typeof coupon.type === "string" &&
+      couponLabels[coupon.type] === coupon.label,
+  );
+
+try {
+  const savedProgress = window.userStorage.getItem(REWARD_STORAGE_KEY);
+  if (savedProgress === null) {
+    rewardProgress = { goalCount: 0, coupons: [] };
+  } else {
+    const parsedProgress = JSON.parse(savedProgress);
+    if (!isValidRewardProgress(parsedProgress)) {
+      throw new Error("保存されたクーポン情報の形式が正しくありません。");
+    }
+    rewardProgress = parsedProgress;
+  }
+} catch (error) {
+  console.error("すごろくのクーポン情報を読み込めませんでした。", error);
+}
 
 const updateRollButton = () => {
-  rollButton.disabled = rolling || missionOffer !== null;
+  rollButton.disabled = rolling || missionOffer !== null || rewardProgress === null;
   rollLabel.textContent = freeRoll
     ? "もう一度振る"
     : stock === 0
@@ -133,10 +191,14 @@ const renderTrack = () => {
       tile.classList.add("sugoroku__tile--empty");
       tile.setAttribute("aria-hidden", "true");
     } else {
-      const label = number === 0 ? "START" : String(number);
+      const label = number === 0 ? "START" : number === GOAL_POSITION ? "GOAL" : String(number);
       tile.setAttribute(
         "aria-label",
-        number === 0 ? "スタート" : `${number}マス目・${tileLabels[type]}`,
+        number === 0
+          ? "スタート"
+          : number === GOAL_POSITION
+            ? "ゴール"
+            : `${number}マス目・${tileLabels[type]}`,
       );
       if (offset === 0) tile.setAttribute("aria-current", "step");
       const face = document.createElement("span");
@@ -169,7 +231,7 @@ const renderTrack = () => {
 };
 
 const moveTo = async (target) => {
-  const destination = Math.max(0, target);
+  const destination = Math.min(GOAL_POSITION, Math.max(0, target));
   const direction = Math.sign(destination - position);
   rollLabel.textContent = "移動中…";
   while (position !== destination) {
@@ -197,8 +259,98 @@ const moveTo = async (target) => {
   }
 };
 
+const renderCouponInventory = () => {
+  couponCount.textContent = String(rewardProgress.coupons.length);
+  goalCountSummary.textContent = `累計ゴール回数：${rewardProgress.goalCount}回`;
+  couponEmpty.hidden = rewardProgress.coupons.length > 0;
+  couponList.replaceChildren(
+    ...rewardProgress.coupons.map((coupon) => {
+      const item = document.createElement("li");
+      item.textContent = `${coupon.goalCount}回目のゴール：${coupon.label}クーポン`;
+      return item;
+    }),
+  );
+};
+
+const saveCouponNotification = (reward, goalCount) => {
+  const notificationId = `sugoroku-coupon-${goalCount}`;
+  const savedNotifications = JSON.parse(window.userStorage.getItem("appNotifications") || "[]");
+  if (!Array.isArray(savedNotifications)) {
+    throw new Error("保存されたお知らせの形式が正しくありません。");
+  }
+  const notification = {
+    id: notificationId,
+    source: "local",
+    category: "info",
+    isRead: false,
+    title: "クーポンを獲得しました",
+    message: `すごろくのゴール報酬として、${reward.label}クーポンを獲得しました。クーポンBOXでご確認ください。`,
+    createdAt: new Date().toISOString(),
+    sugorokuGoalCount: goalCount,
+  };
+  window.userStorage.setItem(
+    "appNotifications",
+    JSON.stringify([
+      notification,
+      ...savedNotifications.filter((item) => item.id !== notificationId),
+    ]),
+  );
+  window.dispatchEvent(new CustomEvent("notifications:updated"));
+};
+
+const completeGoal = async () => {
+  const goalCount = rewardProgress.goalCount + 1;
+  const reward = getGoalReward(goalCount);
+  const coupons = reward
+    ? [...rewardProgress.coupons, { ...reward, goalCount }]
+    : rewardProgress.coupons;
+  const nextProgress = { goalCount, coupons };
+
+  try {
+    window.userStorage.setItem(REWARD_STORAGE_KEY, JSON.stringify(nextProgress));
+  } catch (error) {
+    console.error("ゴール報酬を保存できませんでした。", error);
+    await revealMessage("クーポンを保存できませんでした。\nもう一度お試しください。");
+    return;
+  }
+
+  let notificationSaved = true;
+  if (reward) {
+    try {
+      saveCouponNotification(reward, goalCount);
+    } catch (error) {
+      notificationSaved = false;
+      console.error("クーポン獲得のお知らせを保存できませんでした。", error);
+    }
+  }
+
+  rewardProgress = nextProgress;
+  renderCouponInventory();
+  position = 0;
+  renderTrack();
+
+  if (!reward) {
+    await revealMessage(`ゴール！累計${goalCount}回目\n今回はクーポンなしです。また挑戦しよう♪`);
+    return;
+  }
+
+  goalLabel.textContent = `${goalCount}回目のゴール報酬`;
+  goalReward.textContent = `${reward.label}クーポン`;
+  goalRewardDescription.textContent = !notificationSaved
+    ? "クーポンBOXには追加されましたが、お知らせを保存できませんでした。"
+    : goalCount === 7 || goalCount >= 9
+      ? "4種類のクーポンから抽選で選ばれました。お知らせにも届きました。"
+      : "ゴール報酬がクーポンBOXに追加され、お知らせにも届きました。";
+  goalRewardDialog.showModal();
+  document.querySelector("[data-goal-reward-close]").focus();
+};
+
 const resolveLanding = async () => {
   while (true) {
+    if (position === GOAL_POSITION) {
+      await completeGoal();
+      return;
+    }
     const type = tileTypeAt(position);
     const patterns = tileMessages[type];
     const pattern = patterns[Math.floor(Math.random() * patterns.length)];
@@ -234,7 +386,7 @@ const resultRotations = [
 ];
 
 rollButton.addEventListener("click", async () => {
-  if (rolling || missionOffer) return;
+  if (rolling || missionOffer || rewardProgress === null) return;
   rolling = true;
   rollButton.disabled = true;
   try {
@@ -328,6 +480,16 @@ document.querySelector("[data-start-mission]").addEventListener("click", () => {
   if (missionOffer) missionDialog.showModal();
 });
 
+document.querySelector("[data-goal-reward-close]").addEventListener("click", () => {
+  goalRewardDialog.close();
+});
+goalRewardDialog.addEventListener("click", (event) => {
+  if (event.target === goalRewardDialog) goalRewardDialog.close();
+});
+document.querySelector("[data-open-coupons]").addEventListener("click", () => {
+  couponDialog.showModal();
+});
+
 document.querySelector("[data-skip-mission]").addEventListener("click", () => {
   if (missionOffer?.photoUrl) URL.revokeObjectURL(missionOffer.photoUrl);
   missionOffer = null;
@@ -387,7 +549,6 @@ completeMission.addEventListener("click", async () => {
 });
 
 const sendMapState = () => {
-  // 45マスは表示連携用の仮データです。ゲームのゴール条件は変更しません。
   const tiles = Array.from({ length: Math.max(46, position + 6) }, (_, number) => {
     const type = tileTypeAt(number);
     return {
@@ -423,5 +584,12 @@ mapDialog.addEventListener("click", (event) => {
     mapDialog.close();
   }
 });
-message.textContent = "お出かけの準備はできた？\nサイコロを振って出発しよう♪";
+document.querySelector("[data-coupon-count]").textContent = "0";
+if (rewardProgress) {
+  renderCouponInventory();
+  message.textContent = "お出かけの準備はできた？\nサイコロを振って出発しよう♪";
+} else {
+  message.textContent = "クーポン情報を読み込めませんでした。\nページを再読み込みしてください。";
+}
 renderTrack();
+updateRollButton();

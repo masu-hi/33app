@@ -12,6 +12,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="src/scss/style.css" />
+    <script src="assets/js/user_storage.js"></script>
     <script type="module" src="assets/js/sugoroku.js"></script>
   </head>
   <body class="sugoroku_page">
@@ -98,6 +99,11 @@
             <img src="assets/images/home-icon--outline.png" alt="" />
           </a>
         </div>
+        <button class="sugoroku__coupon_button" type="button" data-open-coupons>
+          クーポンBOX
+          <span data-coupon-count>0</span>
+          枚
+        </button>
         <p class="sugoroku__preview_note">画面確認用・サイコロ20個からお試しできます</p>
       </footer>
     </main>
@@ -111,6 +117,52 @@
       ></iframe>
       <form method="dialog">
         <button class="sugoroku__map_close" type="submit">閉じる</button>
+      </form>
+    </dialog>
+    <dialog
+      class="sugoroku_reward_dialog"
+      data-goal-reward-dialog
+      aria-labelledby="goal-reward-title"
+      aria-describedby="goal-reward-description"
+    >
+      <div class="sugoroku_reward_dialog__card">
+        <div class="sugoroku_reward_dialog__visual" aria-hidden="true">
+          <span class="sugoroku_reward_dialog__sparkle sugoroku_reward_dialog__sparkle--top_left">
+            ✦
+          </span>
+          <span class="sugoroku_reward_dialog__sparkle sugoroku_reward_dialog__sparkle--top_right">
+            ✧
+          </span>
+          <span
+            class="sugoroku_reward_dialog__sparkle sugoroku_reward_dialog__sparkle--bottom_left"
+          >
+            ✧
+          </span>
+          <span
+            class="sugoroku_reward_dialog__sparkle sugoroku_reward_dialog__sparkle--bottom_right"
+          >
+            ✦
+          </span>
+          <span class="sugoroku_reward_dialog__coupon_mark">COUPON</span>
+        </div>
+        <p class="sugoroku_reward_dialog__label" data-goal-label>GOAL BONUS</p>
+        <h2 class="sugoroku_reward_dialog__heading" id="goal-reward-title">
+          クーポンを獲得しました！
+        </h2>
+        <p class="sugoroku_reward_dialog__amount" data-goal-reward></p>
+        <p class="sugoroku_reward_dialog__description" id="goal-reward-description"></p>
+        <button class="sugoroku_reward_dialog__dismiss" type="button" data-goal-reward-close>
+          とじる
+        </button>
+      </div>
+    </dialog>
+    <dialog class="sugoroku_coupon_dialog" data-coupon-dialog aria-labelledby="coupon-dialog-title">
+      <h2 id="coupon-dialog-title">クーポンBOX</h2>
+      <p data-goal-count-summary></p>
+      <p data-coupon-empty>獲得したクーポンはまだありません。</p>
+      <ul data-coupon-list></ul>
+      <form method="dialog">
+        <button class="sugoroku_dialog__close" type="submit">閉じる</button>
       </form>
     </dialog>
     <dialog

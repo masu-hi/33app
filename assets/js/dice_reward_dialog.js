@@ -11,10 +11,6 @@ export const showDiceLoginReward = () => {
   dialog.setAttribute("aria-describedby", "dice-reward-description");
 
   const card = createElement("div", "dice_reward_dialog__card");
-  const close = createElement("button", "dice_reward_dialog__close", "×");
-  close.type = "button";
-  close.setAttribute("aria-label", "閉じる");
-
   const visual = createElement("div", "dice_reward_dialog__visual");
   visual.setAttribute("aria-hidden", "true");
   for (const position of ["top_left", "top_right", "bottom_left", "bottom_right"]) {
@@ -45,14 +41,13 @@ export const showDiceLoginReward = () => {
   const dismiss = createElement("button", "dice_reward_dialog__dismiss", "とじる");
   dismiss.type = "button";
 
-  close.addEventListener("click", () => dialog.close());
   dismiss.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener("close", () => dialog.remove(), { once: true });
 
-  card.append(close, visual, label, heading, amount, description, dismiss);
+  card.append(visual, label, heading, amount, description, dismiss);
   dialog.append(card);
   document.body.append(dialog);
   dialog.showModal();

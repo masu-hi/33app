@@ -84,6 +84,11 @@ test("ログイン報酬の演出は画像と獲得数を表示し、閉じる�
   );
 
   assert.equal(dialog.open, true);
+  assert.equal(
+    dialog.children[0].children.filter((element) => element.tagName === "button").length,
+    1,
+  );
+  assert.equal(dismiss.textContent, "とじる");
   assert.equal(dialog.getAttribute("aria-labelledby"), "dice-reward-title");
   assert.equal(dice.src, "assets/images/dice.png");
   assert.equal(heading.textContent, "サイコロを獲得しました！");

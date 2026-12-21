@@ -2,15 +2,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { getGoalReward } from "../assets/js/sugoroku_rewards.js";
 
-const source = readFileSync(new URL("../assets/js/sugoroku.js", import.meta.url), "utf8");
+const source = readFileSync(new URL("../assets/js/sugoroku.js", import.meta.url), "utf8").replace(
+  'import { getGoalReward } from "./sugoroku_rewards.js";\n',
+  "",
+);
 
-const fixture = (randomValues) => {
+const fixture = (randomValues, initialProgress = { goalCount: 0, coupons: [] }) => {
   const elements = new Map();
   const events = [];
   const errors = [];
   const windowListeners = {};
   const mapMessages = [];
+  const storage = new Map([["sugorokuProgress", JSON.stringify(initialProgress)]]);
 
   class Element {
     constructor(tagName = "div", selector = "") {
@@ -51,6 +56,7 @@ const fixture = (randomValues) => {
     close() {
       this.open = false;
     }
+    focus() {}
     append() {}
     replaceChildren() {}
     animate(frames) {
@@ -82,9 +88,20 @@ const fixture = (randomValues) => {
       addEventListener: (name, handler) => {
         windowListeners[name] = handler;
       },
+      dispatchEvent: () => true,
       location: { origin: "https://example.test" },
+      userStorage: {
+        getItem: (key) => storage.get(key) ?? null,
+        setItem: (key, value) => storage.set(key, value),
+      },
+    },
+    CustomEvent: class CustomEvent {
+      constructor(type) {
+        this.type = type;
+      }
     },
     Math: random,
+    getGoalReward,
     console: { error: (...args) => errors.push(args) },
   });
   events.length = 0;
@@ -93,6 +110,7 @@ const fixture = (randomValues) => {
     events,
     errors,
     mapMessages,
+    storage,
     windowListeners,
     roll: () => get("[data-roll]").listeners.click(),
     messages: () =>
@@ -100,6 +118,17 @@ const fixture = (randomValues) => {
     positions: () =>
       events.filter((event) => event.selector === "[data-position]").map((event) => event.text),
   };
+};
+
+const reachGoal = async (game) => {
+  await game.roll();
+  await game.roll();
+  await game.roll();
+  game.get("[data-skip-mission]").listeners.click();
+  await game.roll();
+  await game.roll();
+  await game.roll();
+  await game.roll();
 };
 
 test("独立した全体マップに現在地を渡し、マップ自身からの終了要求だけを受け付ける", async () => {
@@ -217,5 +246,59 @@ test("移動と効果が終わるまで連打してもサイコロ消費と移�
   assert.deepEqual(game.errors, []);
   assert.equal(game.get("[data-stock-count]").textContent, "19");
   assert.equal(game.get("[data-position]").textContent, "4マス目");
+});
+
+test("45マス目に到着すると累計1回目のクーポンを一度だけ保存して獲得演出を表示する", async () => {
+  const game = fixture(Array(16).fill(0.99));
+
+  await reachGoal(game);
+
+  assert.deepEqual(game.errors, []);
+  assert.equal(game.get("[data-goal-reward-dialog]").open, true);
+  assert.equal(game.get("[data-goal-label]").textContent, "1回目のゴール報酬");
+  assert.equal(game.get("[data-goal-reward]").textContent, "200円引きクーポン");
+  assert.equal(game.get("[data-coupon-count]").textContent, "1");
+  assert.equal(game.get("[data-position]").textContent, "スタート");
+  game.get("[data-open-coupons]").listeners.click();
+  assert.equal(game.get("[data-coupon-dialog]").open, true);
+  assert.equal(game.get("[data-goal-count-summary]").textContent, "累計ゴール回数：1回");
+  assert.deepEqual(JSON.parse(game.storage.get("sugorokuProgress")), {
+    goalCount: 1,
+    coupons: [{ type: "discount_200", label: "200円引き", goalCount: 1 }],
+  });
+  assert.deepEqual(JSON.parse(game.storage.get("appNotifications")), [
+    {
+      id: "sugoroku-coupon-1",
+      source: "local",
+      category: "info",
+      isRead: false,
+      title: "クーポンを獲得しました",
+      message:
+        "すごろくのゴール報酬として、200円引きクーポンを獲得しました。クーポンBOXでご確認ください。",
+      createdAt: JSON.parse(game.storage.get("appNotifications"))[0].createdAt,
+      sugorokuGoalCount: 1,
+    },
+  ]);
+  game.get("[data-goal-reward-close]").listeners.click();
+  assert.equal(game.get("[data-goal-reward-dialog]").open, false);
+});
+
+test("クーポンなしのゴールでも累計回数を保存し、獲得演出は表示しない", async () => {
+  const game = fixture(Array(16).fill(0.99), {
+    goalCount: 3,
+    coupons: [{ type: "discount_200", label: "200円引き", goalCount: 1 }],
+  });
+
+  await reachGoal(game);
+
+  assert.deepEqual(game.errors, []);
+  assert.equal(game.get("[data-goal-reward-dialog]").open, undefined);
+  assert.equal(game.get("[data-coupon-count]").textContent, "1");
+  assert.deepEqual(JSON.parse(game.storage.get("sugorokuProgress")), {
+    goalCount: 4,
+    coupons: [{ type: "discount_200", label: "200円引き", goalCount: 1 }],
+  });
+  assert.equal(game.storage.get("appNotifications"), undefined);
+  assert.ok(game.messages().includes("ゴール！累計4回目\n今回はクーポンなしです。また挑戦しよう♪"));
   assert.equal(game.get("[data-roll]").disabled, false);
 });

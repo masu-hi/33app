@@ -19,6 +19,7 @@
     "memberProfile",
     "accountName",
     "packingChecklistCheckedItems",
+    "sugorokuProgress",
   ]);
   const prefix = "userData:";
   const resetVersion = "2026-10-12-user-demo-reset-1";

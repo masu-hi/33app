@@ -22,7 +22,16 @@ export const subscribeNotifications = async () => {
   const unsubscribe = onSnapshot(
     query(collection(db, "notifications"), where("userId", "==", user.uid)),
     (snapshot) => {
-      const notices = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
+      const notices = snapshot.docs.map((item) => ({
+        ...item.data(),
+        id: item.id,
+        source: "firebase",
+      }));
+      const remoteIds = new Set(notices.map((notice) => notice.id));
+      const localNotices = JSON.parse(
+        window.userStorage.getItem("appNotifications") || "[]",
+      ).filter((notice) => notice.source === "local" && !remoteIds.has(notice.id));
+      notices.push(...localNotices);
       notices.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
       window.userStorage.setItem("appNotifications", JSON.stringify(notices));
       window.dispatchEvent(new CustomEvent("notifications:updated"));

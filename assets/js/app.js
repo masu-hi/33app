@@ -51,7 +51,7 @@ const updateNoticeCount = () => {
 const markNoticeAsRead = async (noticeId) => {
   const notices = JSON.parse(appStorage.getItem("appNotifications") || "[]");
   const dynamic = notices.find((notice) => notice.id === noticeId);
-  if (dynamic) {
+  if (dynamic && dynamic.source !== "local") {
     const { markNotificationRead } = await import("./firebase_notifications.js");
     await markNotificationRead(noticeId);
     const latest = JSON.parse(appStorage.getItem("appNotifications") || "[]");
@@ -59,6 +59,13 @@ const markNoticeAsRead = async (noticeId) => {
     if (updated) updated.isRead = true;
     appStorage.setItem("appNotifications", JSON.stringify(latest));
     updateNoticeCount();
+    return;
+  }
+  if (dynamic) {
+    dynamic.isRead = true;
+    appStorage.setItem("appNotifications", JSON.stringify(notices));
+    updateNoticeCount();
+    window.dispatchEvent(new CustomEvent("notifications:updated"));
     return;
   }
   const readIds = getReadNoticeIds();
@@ -93,6 +100,30 @@ document.querySelectorAll('a[aria-label="通知"]').forEach((link) => {
 document.querySelectorAll('a[aria-label="通知"]').forEach((link) => {
   link.href = "notice.html";
 });
+
+if (document.querySelector("[data-notice-list]")) {
+  const notices = JSON.parse(appStorage.getItem("appNotifications") || "[]");
+  const previewNotice = notices.find(
+    (notice) => notice.id === "sugoroku-coupon-1" && notice.isDesignPreview,
+  );
+  if (previewNotice) {
+    previewNotice.message = "すごろくのゴール報酬として、200円引きクーポンを獲得しました。";
+    previewNotice.sugorokuGoalCount = 1;
+    appStorage.setItem("appNotifications", JSON.stringify(notices));
+  } else if (!notices.some((notice) => notice.id?.startsWith("sugoroku-coupon-"))) {
+    notices.unshift({
+      id: "sugoroku-coupon-1",
+      source: "local",
+      category: "info",
+      isRead: false,
+      title: "クーポンを獲得しました",
+      message: "すごろくのゴール報酬として、200円引きクーポンを獲得しました。",
+      createdAt: new Date().toISOString(),
+      isDesignPreview: true,
+    });
+    appStorage.setItem("appNotifications", JSON.stringify(notices));
+  }
+}
 
 updateNoticeCount();
 
@@ -2385,15 +2416,21 @@ if (noticeTabs.length) {
         body.append(message);
         summary.append(header, title);
         details.append(summary, body);
-        if (notice.productId || notice.contactId) {
+        if (notice.productId || notice.contactId || notice.sugorokuGoalCount) {
           const action = document.createElement("div");
           action.className = "notice_item__action";
           const link = document.createElement("a");
           link.className = "notice_item__link";
           link.href = notice.contactId
             ? "account.html?view=contact"
-            : `product_detail.html?id=${encodeURIComponent(notice.productId)}`;
-          link.textContent = notice.contactId ? "お問い合わせを確認する ›" : "商品を確認する ›";
+            : notice.sugorokuGoalCount
+              ? "sugoroku.html"
+              : `product_detail.html?id=${encodeURIComponent(notice.productId)}`;
+          link.textContent = notice.contactId
+            ? "お問い合わせを確認する ›"
+            : notice.sugorokuGoalCount
+              ? "クーポンBOXを見る ›"
+              : "商品を確認する ›";
           action.append(link);
           body.append(action);
         }
