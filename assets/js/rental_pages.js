@@ -139,10 +139,12 @@ export const pages = {
     </div>
     <main class="app_shell order_page" data-order-confirm>
       <header class="mypage_header">
-        <a class="mypage_header__back" href="checkout.html" aria-label="決済方法へ戻る">
-          <img src="assets/images/back.png" alt="" />
-        </a>
-        <p class="order_page__header_title">カート</p>
+        <div class="mypage_header__start">
+          <a class="mypage_header__back" href="checkout.html" aria-label="決済方法へ戻る">
+            <img src="assets/images/back.png" alt="" />
+          </a>
+          <p class="order_page__header_title">カート</p>
+        </div>
         <div class="mypage_header__actions">
           <a href="#" aria-label="通知">
             <img src="assets/images/notice-icon--outline.png" alt="" />
@@ -228,10 +230,12 @@ export const pages = {
     markup: `
     <main class="app_shell order_page" data-order-complete>
       <header class="mypage_header">
-        <a class="mypage_header__back" href="home.html" aria-label="トップへ戻る">
-          <img src="assets/images/back.png" alt="" />
-        </a>
-        <p class="order_page__header_title">カート</p>
+        <div class="mypage_header__start">
+          <a class="mypage_header__back" href="home.html" aria-label="トップへ戻る">
+            <img src="assets/images/back.png" alt="" />
+          </a>
+          <p class="order_page__header_title">カート</p>
+        </div>
         <div class="mypage_header__actions">
           <a href="#" aria-label="通知">
             <img src="assets/images/notice-icon--outline.png" alt="" />

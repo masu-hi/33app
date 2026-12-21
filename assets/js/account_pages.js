@@ -188,6 +188,22 @@ export const pages = {
           クレジットカードの登録変更・追加
         </a>
         <h2 id="color-change-title" class="color_change_page__title">推しカラー変更</h2>
+        <div class="color_change_page__preview">
+          <div class="color_change_page__preview_heading">
+            <p>色の反映イメージ</p>
+            <strong data-color-preview-name aria-live="polite">ピンク</strong>
+          </div>
+          <div class="color_change_page__preview_sample" aria-hidden="true">
+            <div class="color_change_page__preview_header"></div>
+            <div class="color_change_page__preview_content">
+              <span class="color_change_page__preview_card"></span>
+              <span class="color_change_page__preview_button"></span>
+            </div>
+          </div>
+          <p class="color_change_page__preview_note">
+            ホーム画面の背景や一部のボタンに反映されます。
+          </p>
+        </div>
         <div class="color_change_page__choices" role="group" aria-label="推しカラーを選択">
           <button class="color_button color_button--red" type="button" data-favorite-color="赤">
             赤
@@ -463,43 +479,43 @@ export const pages = {
     <main class="app_shell packing_checklist_page">
       ${accountHeader}
 
-      <section class="packing_checklist_page__content">
-        <header class="packing_checklist__header">
-          <p class="packing_checklist__eyebrow">
-            <span aria-hidden="true">✦</span>
-            LIVE DAY
+      <header class="packing_checklist__header">
+        <p class="packing_checklist__eyebrow">
+          <span aria-hidden="true">✦</span>
+          LIVE DAY
+        </p>
+        <h1>持ち物チェックリスト</h1>
+        <p class="packing_checklist__tagline">準備もライブの楽しみのひとつ。</p>
+        <div
+          class="packing_checklist__progress"
+          role="progressbar"
+          aria-label="持ち物の準備状況"
+          aria-valuemin="0"
+          aria-valuemax="34"
+          aria-valuenow="0"
+          data-checklist-progress
+        >
+          <span data-checklist-progress-fill></span>
+        </div>
+        <div class="packing_checklist__summary">
+          <p aria-live="polite">
+            <strong data-checklist-count>0</strong>
+            <span>
+              /
+              <span data-checklist-total>34</span>
+              個チェック済み
+            </span>
           </p>
-          <h1>持ち物チェックリスト</h1>
-          <p class="packing_checklist__tagline">準備もライブの楽しみのひとつ。</p>
-          <div
-            class="packing_checklist__progress"
-            role="progressbar"
-            aria-label="持ち物の準備状況"
-            aria-valuemin="0"
-            aria-valuemax="34"
-            aria-valuenow="0"
-            data-checklist-progress
-          >
-            <span data-checklist-progress-fill></span>
-          </div>
-          <div class="packing_checklist__summary">
-            <p aria-live="polite">
-              <strong data-checklist-count>0</strong>
-              <span>
-                /
-                <span data-checklist-total>34</span>
-                個チェック済み
-              </span>
-            </p>
-            <button class="packing_checklist__reset" type="button" data-checklist-reset>
-              すべて解除
-            </button>
-          </div>
-          <p class="packing_checklist__feedback" aria-live="polite" data-checklist-message>
-            推しに会う準備、はじめよう！
-          </p>
-        </header>
+          <button class="packing_checklist__reset" type="button" data-checklist-reset>
+            すべて解除
+          </button>
+        </div>
+        <p class="packing_checklist__feedback" aria-live="polite" data-checklist-message>
+          推しに会う準備、はじめよう！
+        </p>
+      </header>
 
+      <section class="packing_checklist_page__content">
         <form class="packing_checklist__add" data-checklist-add-form>
           <label class="visually_hidden" for="checklist-new-item">持ち物を追加</label>
           <input
