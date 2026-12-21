@@ -1,40 +1,712 @@
-* {
+@charset "UTF-8";
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
-  color: #353b60;
-  font: 16px/1.6 "M PLUS Rounded 1c", sans-serif;
+  padding: 0;
+}
+
+.sugoroku_map_page {
+  min-height: 100svh;
+  color: #4a3573;
+  background: #f5f3f6;
+  font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .sugoroku_map {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 430px;
   min-height: 100svh;
-  padding: 64px 20px 32px;
-  background: #fff0b8 url("../../assets/images/sugoroku_ribbon_cloud_background.webp") center/cover no-repeat;
+  margin: 0 auto;
+  padding: 52px 10px 0;
+  overflow-x: clip;
+  background-color: #fff0b8;
+  background-image: url("../../assets/images/sugoroku_map_clouds.svg");
+  background-position: center 150px;
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+}
+.sugoroku_map::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 210px;
+  background: url("../../assets/images/sugoroku_ribbon_cloud_background.webp") center top/100% auto no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  pointer-events: none;
+}
+.sugoroku_map::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 170px;
+  background: url("../../assets/images/sugoroku_map_bottom_cloud.svg") center bottom/100% auto no-repeat;
+  pointer-events: none;
 }
 .sugoroku_map__header {
+  position: relative;
+  z-index: 4;
   text-align: center;
 }
-.sugoroku_map h1 {
-  margin: 0;
-  font-size: 22px;
+.sugoroku_map__title_cloud {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 244px;
+  height: 60px;
+  padding: 0 28px;
+  filter: drop-shadow(0 4px 0 rgba(157, 98, 222, 0.22));
 }
-.sugoroku_map__header p {
-  font-size: 14px;
+.sugoroku_map__title_bg {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sugoroku_map__title {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  color: #5b3b96;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.sugoroku_map__title_star {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+.sugoroku_map__status_bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.sugoroku_map__position {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1.8px solid #b387d4;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 2px 5px rgba(118, 82, 143, 0.14);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sugoroku_map__position::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f48ac3;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+.sugoroku_map__jump {
+  padding: 4px 11px;
+  border: 1.8px solid #9d62de;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff0f7 0%, #ffc4e1 100%);
+  box-shadow: 0 2px 4px rgba(118, 82, 143, 0.16);
+  color: #4a3573;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sugoroku_map__jump[hidden] {
+  display: none;
+}
+.sugoroku_map__jump:active {
+  transform: translateY(1px);
+}
+.sugoroku_map__legend_toggle {
+  position: relative;
+}
+.sugoroku_map__legend_summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 11px;
+  border: 1.8px solid #b387d4;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 2px 4px rgba(118, 82, 143, 0.14);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.sugoroku_map__legend_summary::-webkit-details-marker {
+  display: none;
+}
+.sugoroku_map__legend_summary::after {
+  content: "▾";
+  font-size: 10px;
+  color: #9d62de;
+}
+.sugoroku_map__legend_toggle[open] .sugoroku_map__legend_summary::after {
+  content: "▴";
+}
+.sugoroku_map__legend {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  right: -12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(112px, 1fr));
+  gap: 6px 10px;
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  border: 2px solid #9d62de;
+  border-radius: 18px;
+  background: rgba(255, 253, 248, 0.97);
+  box-shadow: 0 8px 18px rgba(92, 62, 128, 0.22);
+  text-align: left;
+}
+.sugoroku_map__legend_item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sugoroku_map__swatch {
+  flex: 0 0 22px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--swatch-border, #9b67d1);
+  border-radius: 7px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.65), transparent 50%), var(--swatch-bg, #e9b8fd);
+  box-shadow: 0 2px 0 var(--swatch-side, #bd83cf);
+  color: #5e3d94;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.sugoroku_map__swatch--normal, .sugoroku_map__swatch--mission {
+  --swatch-bg: #e9b8fd;
+  --swatch-side: #bd83cf;
+  --swatch-border: #9f67c4;
+}
+.sugoroku_map__swatch--forward {
+  --swatch-bg: #befdb8;
+  --swatch-side: #7fc884;
+  --swatch-border: #6eaa76;
+}
+.sugoroku_map__swatch--back {
+  --swatch-bg: #fdb8ba;
+  --swatch-side: #d98e9c;
+  --swatch-border: #c47692;
+}
+.sugoroku_map__swatch--again {
+  --swatch-bg: #fdecb8;
+  --swatch-side: #dbc073;
+  --swatch-border: #b89852;
+}
+.sugoroku_map__swatch--reset {
+  --swatch-bg: #b8bcfd;
+  --swatch-side: #8a88d4;
+  --swatch-border: #7672c2;
 }
 .sugoroku_map__board {
+  position: relative;
+  z-index: 2;
+  min-height: 360px;
+  margin-top: 12px;
+  padding: 20px 6px 24px;
+}
+.sugoroku_map__empty {
+  margin: 64px 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #5e3d94;
+}
+.sugoroku_map__course {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
   min-height: 320px;
-  padding: 32px 0;
+}
+.sugoroku_map__list {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sugoroku_map__path {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.sugoroku_map__path_edge {
+  fill: none;
+  stroke: #955dd4;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sugoroku_map__path_fill {
+  fill: none;
+  stroke: #cfa5f7;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sugoroku_map__path_shine {
+  fill: none;
+  stroke: #f2e4ff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.sugoroku_map__cell {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+}
+.sugoroku_map__cell--current {
+  z-index: 3;
+}
+.sugoroku_map__cell--start, .sugoroku_map__cell--end {
+  z-index: 2;
+}
+.sugoroku_map__end_badge {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 76px;
+  height: 40px;
+  padding: 0 14px;
+  color: #6b43ad;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg);
+  filter: drop-shadow(0 3px 0 rgba(149, 93, 212, 0.2));
+}
+.sugoroku_map__end_badge svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sugoroku_map__end_badge span {
+  position: relative;
+  z-index: 1;
+}
+.sugoroku_map__end_rays {
+  position: absolute;
+  top: -12px;
+  left: 2px;
+  width: 22px;
+  height: 18px;
+  pointer-events: none;
+}
+.sugoroku_map__start_cloud {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 96px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #5d389e;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 0 rgba(149, 93, 212, 0.25));
+  transition: transform 0.14s ease;
+}
+.sugoroku_map__start_cloud:hover {
+  transform: translateY(-2px);
+}
+.sugoroku_map__start_cloud:active {
+  transform: translateY(1px);
+}
+.sugoroku_map__start_cloud svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sugoroku_map__start_cloud span {
+  position: relative;
+  z-index: 1;
+  padding-top: 2px;
+}
+.sugoroku_map__start_cloud[aria-current=step] svg path {
+  fill: #ffe8f4;
+  stroke: #dd5da0;
+}
+.sugoroku_map__start_cloud.sugoroku_map__tile--selected {
+  filter: drop-shadow(0 0 0 3px #9d62de) drop-shadow(0 4px 6px rgba(118, 82, 143, 0.35));
+}
+.sugoroku_map__tile {
+  --tile-top: #e9b8fd;
+  --tile-bottom: #b980e0;
+  --tile-border: #8d58ca;
+  --tile-glow: rgba(255, 255, 255, 0.7);
+  position: relative;
+  display: block;
+  width: clamp(50px, 14.2vw, 60px);
+  height: clamp(50px, 14.2vw, 60px);
+  padding: 0;
+  border: 2px solid var(--tile-border);
+  border-radius: 16px;
+  background: var(--tile-bottom);
+  box-shadow: 0 5px 8px rgba(105, 72, 142, 0.24);
+  color: #4a3573;
+  font: inherit;
+  cursor: pointer;
+  transform: rotate(var(--tile-tilt, 0deg));
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.sugoroku_map__tile:hover {
+  transform: rotate(var(--tile-tilt, 0deg)) translateY(-2px) scale(1.04);
+}
+.sugoroku_map__tile:active {
+  transform: rotate(var(--tile-tilt, 0deg)) translateY(2px);
+}
+.sugoroku_map__tile--forward {
+  --tile-top: #befdb8;
+  --tile-bottom: #7ec989;
+  --tile-border: #599d73;
+}
+.sugoroku_map__tile--back {
+  --tile-top: #fdb8ba;
+  --tile-bottom: #e28da8;
+  --tile-border: #c26592;
+}
+.sugoroku_map__tile--again {
+  --tile-top: #fdecb8;
+  --tile-bottom: #dec06f;
+  --tile-border: #b3924b;
+}
+.sugoroku_map__tile--reset {
+  --tile-top: #b8bcfd;
+  --tile-bottom: #8388da;
+  --tile-border: #666bc2;
+}
+.sugoroku_map__tile--selected {
+  outline: 3px solid #9d62de;
+  outline-offset: 2px;
+}
+.sugoroku_map__tile[aria-current=step] {
+  --tile-top: #ffdbf1;
+  --tile-bottom: #ee9acb;
+  --tile-border: #e56fb0;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.78), 0 0 12px rgba(244, 138, 195, 0.72), 0 5px 8px rgba(138, 69, 114, 0.28);
+}
+.sugoroku_map__tile_face {
+  position: absolute;
+  inset: -1px -1px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 3px 2px 2px;
+  border: 1.5px solid var(--tile-border);
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.65) 0%, transparent 48%), var(--tile-top);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.78);
+}
+.sugoroku_map__tile_face::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  width: 14px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  transform: rotate(-22deg);
+  pointer-events: none;
+}
+.sugoroku_map__tile_number {
+  position: relative;
+  z-index: 1;
+  color: #4b317d;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+.sugoroku_map__tile_number--solo {
+  font-size: 17px;
+}
+.sugoroku_map__tile_icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+}
+.sugoroku_map__tile_icon svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sugoroku_map__current_heart {
+  position: absolute;
+  z-index: 5;
+  top: -12px;
+  right: -8px;
+  width: 26px;
+  height: 24px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(177, 56, 120, 0.35));
+  animation: map-heart-bob 1.8s ease-in-out infinite;
+}
+.sugoroku_map__start_cloud .sugoroku_map__current_heart {
+  top: -12px;
+  right: -6px;
+}
+.sugoroku_map__detail {
+  position: sticky;
+  z-index: 15;
+  bottom: 14px;
+  margin: 0 4px 10px;
+}
+.sugoroku_map__detail[hidden] {
+  display: none;
+}
+.sugoroku_map__detail_card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 11px 11px 13px;
+  border: 2px solid #9d62de;
+  border-radius: 20px;
+  background: rgba(255, 252, 244, 0.97);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.75), 0 8px 18px rgba(84, 58, 105, 0.24);
+}
+.sugoroku_map__detail_badge {
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1.8px solid var(--badge-border, #9b67d1);
+  border-radius: 13px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.65), transparent 50%), var(--badge-bg, #e9b8fd);
+  box-shadow: 0 3px 0 var(--badge-side, #bd83cf);
+  color: #5e3d94;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+}
+.sugoroku_map__detail_badge--normal, .sugoroku_map__detail_badge--mission {
+  --badge-bg: #e9b8fd;
+  --badge-side: #b980e0;
+  --badge-border: #8d58ca;
+}
+.sugoroku_map__detail_badge--forward {
+  --badge-bg: #befdb8;
+  --badge-side: #7ec989;
+  --badge-border: #599d73;
+}
+.sugoroku_map__detail_badge--back {
+  --badge-bg: #fdb8ba;
+  --badge-side: #e28da8;
+  --badge-border: #c26592;
+}
+.sugoroku_map__detail_badge--again {
+  --badge-bg: #fdecb8;
+  --badge-side: #dec06f;
+  --badge-border: #b3924b;
+}
+.sugoroku_map__detail_badge--reset {
+  --badge-bg: #b8bcfd;
+  --badge-side: #8388da;
+  --badge-border: #666bc2;
+}
+.sugoroku_map__detail_badge--start {
+  --badge-bg: #fff5fc;
+  --badge-side: #d8bdf2;
+  --badge-border: #9d62de;
+  font-size: 10px;
+}
+.sugoroku_map__detail_body {
+  flex: 1;
+  min-width: 0;
+}
+.sugoroku_map__detail_title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.sugoroku_map__detail_text {
+  margin: 2px 0 0;
+  font-family: "Noto Sans JP", "M PLUS Rounded 1c", sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #5b4973;
+}
+.sugoroku_map__detail_close {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1.8px solid #b387d4;
+  border-radius: 50%;
+  background: #fff;
+  color: #5e3d94;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.sugoroku_map__footer {
+  position: relative;
+  z-index: 3;
+  padding: 18px 12px 30px;
+  text-align: center;
+}
+.sugoroku_map__hint {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #775d94;
 }
 .sugoroku_map__back {
-  display: block;
-  width: fit-content;
-  margin: 16px auto 0;
-  padding: 8px 20px;
-  border: 2px solid #b387d4;
-  border-radius: 24px;
-  background: #fff9ec;
-  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 196px;
+  min-height: 46px;
+  padding: 8px 24px;
+  border: 2px solid #9d62de;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #fff5fc 0%, #fbdcff 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.72), 0 4px 0 #c5a7d4, 0 6px 10px rgba(95, 79, 105, 0.18);
+  color: #4a3573;
+  font-size: 15px;
+  font-weight: 800;
   text-decoration: none;
+  transition: transform 0.12s ease;
+}
+.sugoroku_map__back:active {
+  transform: translateY(3px);
+}
+.sugoroku_map button:focus-visible,
+.sugoroku_map a:focus-visible,
+.sugoroku_map summary:focus-visible {
+  outline: 3px solid #7652a3;
+  outline-offset: 3px;
+}
+
+@keyframes map-heart-bob {
+  0%, 100% {
+    transform: translateY(0) rotate(10deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(14deg);
+  }
+}
+@media (min-width: 768px) {
+  .sugoroku_map {
+    margin: 24px auto;
+    border-radius: 24px;
+    box-shadow: 0 12px 48px rgba(81, 66, 90, 0.14);
+  }
+}
+@media (max-width: 350px) {
+  .sugoroku_map {
+    padding: 48px 4px 0;
+  }
+  .sugoroku_map__board {
+    padding: 18px 2px 20px;
+  }
+  .sugoroku_map__tile {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+  }
+  .sugoroku_map__tile_face {
+    inset: -1px -1px 5px;
+    border-radius: 11px;
+  }
+  .sugoroku_map__tile_number {
+    font-size: 13px;
+  }
+  .sugoroku_map__tile_number--solo {
+    font-size: 14px;
+  }
+  .sugoroku_map__tile_icon {
+    width: 18px;
+    height: 16px;
+  }
+  .sugoroku_map__start_cloud {
+    width: 82px;
+    height: 44px;
+    font-size: 12px;
+  }
+  .sugoroku_map__legend {
+    right: -24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sugoroku_map__current_heart {
+    animation: none;
+  }
+  .sugoroku_map__tile,
+  .sugoroku_map__start_cloud,
+  .sugoroku_map__back {
+    transition: none;
+  }
 }
