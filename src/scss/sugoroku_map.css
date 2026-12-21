@@ -259,7 +259,8 @@ body {
 .sugoroku_map__course {
   position: relative;
   isolation: isolate;
-  width: 100%;
+  width: 120%;
+  left: -10%;
   min-height: 320px;
 }
 .sugoroku_map__list {

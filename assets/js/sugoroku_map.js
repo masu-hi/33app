@@ -9,35 +9,128 @@ const detailText = document.querySelector("[data-map-detail-text]");
 const detailClose = document.querySelector("[data-map-detail-close]");
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-// 23マス周期の非対称ウェイポイント。狭い箇所と広い箇所・急カーブとゆるい波を混在させる。
-const START_ANCHOR = { x: 18, y: 0 };
-const LAYOUT_CYCLE = [
-  { x: 18, dy: 76, tilt: -8 },
-  { x: 40, dy: 28, tilt: 6 },
-  { x: 58, dy: -8, tilt: -5 },
-  { x: 85, dy: 26, tilt: 8 },
-  { x: 84, dy: 92, tilt: -6 },
-  { x: 57, dy: 44, tilt: 5 },
-  { x: 38, dy: -16, tilt: -7 },
-  { x: 15, dy: 24, tilt: 6 },
-  { x: 20, dy: 80, tilt: -4 },
-  { x: 40, dy: 10, tilt: 8 },
-  { x: 68, dy: 64, tilt: -6 },
-  { x: 86, dy: 30, tilt: 5 },
-  { x: 75, dy: 96, tilt: -7 },
-  { x: 52, dy: 2, tilt: 6 },
-  { x: 23, dy: 48, tilt: -5 },
-  { x: 15, dy: 78, tilt: 7 },
-  { x: 38, dy: 60, tilt: -6 },
-  { x: 57, dy: 2, tilt: 5 },
-  { x: 84, dy: 18, tilt: -8 },
-  { x: 78, dy: 92, tilt: 6 },
-  { x: 54, dy: 52, tilt: -5 },
-  { x: 35, dy: -12, tilt: 7 },
-  { x: 17, dy: 34, tilt: -6 },
-];
 const CANVAS_TOP_PADDING = 66;
 const CANVAS_BOTTOM_PADDING = 52;
+const REFERENCE_WIDTH = 380;
+
+// 文字列から安定した32bit整数シードを作る（ゴール後の配置変更を検知するため）
+const hashSeed = (input) => {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+};
+
+// シード付き疑似乱数（Mulberry32）
+const createRng = (seed) => {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
+// 同じ周回中は同じ形を保ち、ゴール回数・シード・マス配置が変わったら新しい形になるシードを返す
+const deriveLayoutSeed = (state, mainTiles) => {
+  if (Number.isFinite(state.mapSeed)) return hashSeed(`seed:${state.mapSeed}`);
+  if (Number.isFinite(state.layoutSeed)) return hashSeed(`layout:${state.layoutSeed}`);
+  if (Number.isFinite(state.goalCount)) return hashSeed(`goal:${state.goalCount}`);
+  const signature = mainTiles
+    .slice(0, 45)
+    .map((tile) => `${tile.number}:${tile.type}:${tile.symbol}`)
+    .join("|");
+  return hashSeed(signature || "default");
+};
+
+// ランダムに狭い箇所・広い箇所・折り返し幅が変化する複雑なコース座標を生成する
+const generateCourseLayout = (mainTiles, hasStart, seed) => {
+  const rng = createRng(seed);
+  const randRange = (min, max) => min + rng() * (max - min);
+  const minCenterDist = 66;
+  const xMin = 15;
+  const xMax = 85;
+  const positions = [];
+  const placed = [];
+
+  const toPxX = (xPct) => (xPct / 100) * REFERENCE_WIDTH;
+  const hasClearance = (xPct, yPx) => {
+    const px = toPxX(xPct);
+    for (let i = 0; i < placed.length; i += 1) {
+      const other = placed[i];
+      if (Math.hypot(px - other.px, yPx - other.py) < minCenterDist) return false;
+    }
+    return true;
+  };
+
+  let direction = rng() < 0.5 ? 1 : -1;
+  let currentX = direction === 1 ? randRange(16, 26) : randRange(74, 84);
+  let currentY = 0;
+
+  if (hasStart) {
+    positions.push({ kind: "start", tile: null, x: currentX, y: 0, tilt: 0 });
+    placed.push({ px: toPxX(currentX), py: 0 });
+  }
+
+  let runLength = 2 + Math.floor(rng() * 3); // 2〜4マスの短い段・長い段をランダムに切り替え
+  let runIndex = 0;
+
+  mainTiles.forEach((tile, index) => {
+    let nextX = currentX;
+    let nextY = currentY;
+    const isStartStep = index === 0 && !hasStart;
+
+    if (!isStartStep) {
+      const isTurn = (index === 0 && hasStart) || runIndex >= runLength;
+      if (isTurn) {
+        if (index > 0) {
+          direction *= -1;
+          runLength = 2 + Math.floor(rng() * 4); // 2〜5マス
+          runIndex = 0;
+        }
+        const turnLift = index === 0 ? randRange(70, 88) : randRange(70, 112);
+        const turnDrift = randRange(-6, 12) * direction;
+        nextX = Math.min(xMax, Math.max(xMin, currentX + turnDrift));
+        nextY = currentY + turnLift;
+      } else {
+        // 狭い区間（キュッと近い）と広い区間（ぐーんと離れる）をまばらに混ぜる
+        const isWide = rng() < 0.48;
+        const stepX = isWide ? randRange(24, 34) : randRange(17, 23);
+        const waveY = isWide ? randRange(-14, 52) : randRange(-16, 28);
+        nextX = currentX + direction * stepX;
+        nextY = currentY + waveY;
+
+        // 端に届いたら自然に折り返す
+        if (nextX < xMin || nextX > xMax) {
+          direction *= -1;
+          runLength = 2 + Math.floor(rng() * 4);
+          runIndex = 0;
+          nextX = Math.min(xMax, Math.max(xMin, currentX + randRange(-8, 12) * direction));
+          nextY = currentY + randRange(72, 110);
+        }
+      }
+
+      // 他のマスと近すぎる場合は上へ少しずつずらして重なりを確実に防ぐ
+      let safety = 0;
+      while (!hasClearance(nextX, nextY) && safety < 24) {
+        nextY += 14;
+        safety += 1;
+      }
+    }
+
+    const tilt = Number(randRange(-8, 8).toFixed(1));
+    positions.push({ kind: "tile", tile, x: Number(nextX.toFixed(1)), y: Math.round(nextY), tilt });
+    placed.push({ px: toPxX(nextX), py: nextY });
+    currentX = nextX;
+    currentY = nextY;
+    runIndex += 1;
+  });
+
+  return positions;
+};
 const TILE_TYPES = new Set(["normal", "reset", "back", "forward", "again", "mission"]);
 const DEFAULT_LABELS = {
   normal: "通常のマス",
@@ -379,26 +472,17 @@ const renderMap = (state) => {
   const startTileData = sortedTiles.find((tile) => tile.number === 0) || null;
   const mainTiles = sortedTiles.filter((tile) => tile.number > 0);
 
-  // 下から上へ登る自由座標を計算（START→各マス→終点バッジ）
-  const rawPositions = [];
-  let cursorY = 0;
+  // ゴールごとに配置やシードが変わると、マップの形もランダムに新しく生成される
+  const layoutSeed = deriveLayoutSeed(state, mainTiles);
+  const generated = generateCourseLayout(mainTiles, Boolean(startTileData), layoutSeed);
+  const rawPositions = generated.map((node) =>
+    node.kind === "start" ? { ...node, tile: startTileData } : node,
+  );
   let maxRawY = 0;
   let minRawY = 0;
-
-  if (startTileData) {
-    rawPositions.push({ kind: "start", tile: startTileData, x: START_ANCHOR.x, y: 0, tilt: 0 });
-  }
-
-  mainTiles.forEach((tile, index) => {
-    const step = LAYOUT_CYCLE[index % LAYOUT_CYCLE.length];
-    if (index === 0 && !startTileData) {
-      cursorY = 0;
-    } else {
-      cursorY += step.dy;
-    }
-    if (cursorY > maxRawY) maxRawY = cursorY;
-    if (cursorY < minRawY) minRawY = cursorY;
-    rawPositions.push({ kind: "tile", tile, x: step.x, y: cursorY, tilt: step.tilt });
+  rawPositions.forEach((node) => {
+    if (node.y > maxRawY) maxRawY = node.y;
+    if (node.y < minRawY) minRawY = node.y;
   });
 
   if (mainTiles.length > 0) {
@@ -581,7 +665,7 @@ document.querySelector("[data-map-back]").addEventListener("click", (event) => {
   window.parent.postMessage({ type: "sugoroku:map-close" }, window.location.origin);
 });
 
-// 単独で直接開いたとき（localhost確認用）だけ、すごろく本体と同じ仮コースを表示する。
+// 単独で直接開いたとき（localhost確認用）だけ、すごろく本体の初期位置（スタート）で仮コースを表示する。
 if (window.parent === window) {
   const previewPattern = [
     "normal",
@@ -602,5 +686,6 @@ if (window.parent === window) {
       symbol: number === 0 ? "" : DEFAULT_SYMBOLS[type],
     };
   });
-  renderMap({ position: 5, isPreview: true, tiles: previewTiles });
+  const previewSeed = Math.floor(Math.random() * 1000000);
+  renderMap({ position: 0, isPreview: true, mapSeed: previewSeed, tiles: previewTiles });
 }
