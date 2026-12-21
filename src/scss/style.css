@@ -10895,31 +10895,9 @@ select:not([multiple])[size="1"] {
   box-shadow: 8px 8px 0 #ff4fa1, 13px 13px 0 #5cccf8;
 }
 
-.app_shell:not(.app_shell--home):not(.payment_page) > section:not(.results_header,
-.product_detail,
-.search_intro,
-.binocular_filter_intro,
-.artist_content,
-.goods_content,
-.notice_page__content)::before {
-  position: absolute;
-  z-index: 1;
-  top: -15px;
-  right: 12px;
-  width: 72px;
-  height: 18px;
-  transform: rotate(3deg);
-  border: 3px solid #30265d;
-  border-radius: 5px;
-  background: repeating-linear-gradient(135deg, #ffed55 0 8px, #ffd25a 8px 12px);
-  box-shadow: 4px 4px 0 #ff4fa1;
-  content: "";
-}
-
 .app_shell:not(.app_shell--home) > section h1,
 .app_shell:not(.app_shell--home) > section h2 {
   color: #30265d;
-  text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(255, 79, 161, 0.28);
 }
 
 .app_shell:not(.app_shell--home) .app_search {
@@ -10948,7 +10926,6 @@ select:not([multiple])[size="1"] {
   transform: rotate(-1deg);
 }
 
-.app_shell:not(.app_shell--home) .search_intro::before,
 .app_shell:not(.app_shell--home) .binocular_filter_intro::before {
   position: absolute;
   top: -16px;
@@ -11166,6 +11143,28 @@ select:not([multiple])[size="1"] {
 .app_shell:not(.app_shell--home) .product_detail__quantity_control button {
   border: 0;
   box-shadow: none;
+}
+
+.app_shell--home .app_search--home,
+.app_shell:not(.app_shell--home) .app_search,
+.app_search,
+.app_search--home,
+.app_search--separate,
+.binocular_filter_search,
+.favorites_page__search {
+  transform: none !important;
+  border-radius: 8px !important;
+  text-align: left;
+}
+
+.app_search input {
+  text-align: left;
+  transform: none !important;
+}
+
+.home_confetti__item--burst {
+  top: 1050px !important;
+  left: 10px !important;
 }
 
 .app_auth .auth_screen {
