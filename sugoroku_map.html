@@ -1,29 +1,111 @@
 <!doctype html>
 <html lang="ja">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>全体マップ｜おしりーす</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="src/scss/sugoroku_map.css" />
-    <script type="module" src="assets/js/sugoroku_map.js"></script>
-  </head>
-  <body>
-    <main class="sugoroku_map">
-      <header class="sugoroku_map__header">
-        <h1>全体マップ</h1>
-        <p data-map-position role="status">現在地はすごろく画面から反映されます。</p>
-      </header>
-      <!-- 全体マップ担当の制作エリア。HTMLの追加・変更はこのページで行えます。 -->
-      <section class="sugoroku_map__board" data-map-board aria-label="すごろくのコース">
-        <p>全体マップはただいま制作中です。</p>
-      </section>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fff0b8" />
+  <title>全体マップ｜おしりーす</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="src/scss/sugoroku_map.css" />
+  <script type="module" src="assets/js/sugoroku_map.js"></script>
+</head>
+
+<body class="sugoroku_map_page">
+  <main class="sugoroku_map" aria-labelledby="map-title">
+    <header class="sugoroku_map__header">
+      <div class="sugoroku_map__title_cloud">
+        <svg class="sugoroku_map__title_bg" viewBox="0 0 280 68" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M36 16C48 6 70 4 94 7C112 2 168 2 186 7C210 4 232 6 244 16C262 17 274 25 274 34C274 43 262 51 244 52C232 62 210 64 186 61C168 66 112 66 94 61C70 64 48 62 36 52C18 51 6 43 6 34C6 25 18 17 36 16Z"
+            fill="#FFFFFF" stroke="#9D62DE" stroke-width="2.8" stroke-linejoin="round" />
+        </svg>
+        <h1 class="sugoroku_map__title" id="map-title">
+          <svg class="sugoroku_map__title_star" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2Q14.5 9.5 22 12Q14.5 14.5 12 22Q9.5 14.5 2 12Q9.5 9.5 12 2Z" fill="#FFFFFF" stroke="#8F55D4"
+              stroke-width="2" stroke-linejoin="round" />
+          </svg>
+          <span>全体マップ</span>
+          <svg class="sugoroku_map__title_star" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2Q14.5 9.5 22 12Q14.5 14.5 12 22Q9.5 14.5 2 12Q9.5 9.5 12 2Z" fill="#FFFFFF" stroke="#8F55D4"
+              stroke-width="2" stroke-linejoin="round" />
+          </svg>
+        </h1>
+      </div>
+
+      <div class="sugoroku_map__status_bar">
+        <p class="sugoroku_map__position" data-map-position role="status" aria-live="polite">
+          現在地はすごろく画面から反映されます。
+        </p>
+        <button class="sugoroku_map__jump" type="button" data-map-jump hidden>現在地へ</button>
+        <details class="sugoroku_map__legend_toggle">
+          <summary class="sugoroku_map__legend_summary">マスの見かた</summary>
+          <ul class="sugoroku_map__legend" aria-label="マスの色と記号の説明">
+            <li class="sugoroku_map__legend_item">
+              <span class="sugoroku_map__swatch sugoroku_map__swatch--normal" aria-hidden="true"></span>
+              <span>通常</span>
+            </li>
+            <li class="sugoroku_map__legend_item">
+              <span class="sugoroku_map__swatch sugoroku_map__swatch--mission" aria-hidden="true">
+                ！
+              </span>
+              <span>ミッション</span>
+            </li>
+            <li class="sugoroku_map__legend_item">
+              <span class="sugoroku_map__swatch sugoroku_map__swatch--forward" aria-hidden="true">
+                →
+              </span>
+              <span>進む</span>
+            </li>
+            <li class="sugoroku_map__legend_item">
+              <span class="sugoroku_map__swatch sugoroku_map__swatch--back" aria-hidden="true">
+                ←
+              </span>
+              <span>もどる</span>
+            </li>
+            <li class="sugoroku_map__legend_item">
+              <span class="sugoroku_map__swatch sugoroku_map__swatch--again" aria-hidden="true">
+                ↻
+              </span>
+              <span>もう一度</span>
+            </li>
+            <li class="sugoroku_map__legend_item">
+              <span class="sugoroku_map__swatch sugoroku_map__swatch--reset" aria-hidden="true">
+                ⌂
+              </span>
+              <span>最初にもどる</span>
+            </li>
+          </ul>
+        </details>
+      </div>
+    </header>
+
+    <section class="sugoroku_map__board" data-map-board aria-label="すごろくのコース">
+      <p class="sugoroku_map__empty">全体マップを読み込んでいます…</p>
+    </section>
+
+    <section class="sugoroku_map__detail" data-map-detail aria-live="polite" aria-label="選択したマスの説明" hidden>
+      <div class="sugoroku_map__detail_card">
+        <span class="sugoroku_map__detail_badge" data-map-detail-badge aria-hidden="true"></span>
+        <div class="sugoroku_map__detail_body">
+          <p class="sugoroku_map__detail_title" data-map-detail-title></p>
+          <p class="sugoroku_map__detail_text" data-map-detail-text></p>
+        </div>
+        <button class="sugoroku_map__detail_close" type="button" data-map-detail-close aria-label="説明を閉じる">
+          ×
+        </button>
+      </div>
+    </section>
+
+    <footer class="sugoroku_map__footer">
+      <p class="sugoroku_map__hint">マスをタップすると効果が見られます♪</p>
       <a class="sugoroku_map__back" data-map-back href="sugoroku.html">すごろくに戻る</a>
-    </main>
-  </body>
+    </footer>
+  </main>
+</body>
+
 </html>
