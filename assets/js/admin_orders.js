@@ -1,13 +1,11 @@
 import {
   collection,
-  doc,
   onSnapshot,
-  updateDoc,
-  serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { db } from "./firebase_config.js";
 import { waitForUser } from "./firebase_user.js";
-import { changeRentalOrder } from "./firebase_orders.js";
+import { changeRentalOrder, updateRentalOrderStatus } from "./firebase_orders.js";
+import { hasShipmentStarted } from "./dice_rewards.js";
 
 (async () => {
   let cloudOrders = [];
@@ -72,7 +70,9 @@ import { changeRentalOrder } from "./firebase_orders.js";
       orderId.textContent = order.id || "注文番号なし";
       placedDate.textContent = `受付日：${order.placedDate || "未登録"}`;
       statusLabel.textContent = "状況";
-      statuses.forEach((status) => statusSelect.add(new Option(status, status)));
+      statuses
+        .filter((status) => status !== "キャンセル" || !hasShipmentStarted(order))
+        .forEach((status) => statusSelect.add(new Option(status, status)));
       statusSelect.value = order.status || "配送待ち";
       statusSelect.disabled = order.status === "キャンセル";
       statusSelect.addEventListener("change", async () => {
@@ -82,10 +82,15 @@ import { changeRentalOrder } from "./firebase_orders.js";
           if (statusSelect.value === "キャンセル") {
             await changeRentalOrder(order.id, "cancel");
           } else {
-            await updateDoc(doc(db, "orders", order.id), {
-              status: statusSelect.value,
-              updatedAt: serverTimestamp(),
-            });
+            const updated = await updateRentalOrderStatus(order.id, statusSelect.value);
+            if (
+              updated.diceRewardGranted &&
+              !order.diceRewardGranted &&
+              updated.diceRewardCount > 0
+            ) {
+              message.textContent = `配送状況を保存し、サイコロを${updated.diceRewardCount}個付与してお知らせしました。`;
+              return;
+            }
           }
           message.textContent = "配送状況を保存しました。";
         } catch (error) {
