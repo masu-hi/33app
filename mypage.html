@@ -77,6 +77,49 @@
         <h1 data-account-name>名前名前</h1>
       </section>
 
+      <section class="dice_wallet" aria-labelledby="dice-wallet-title">
+        <div class="dice_wallet__header">
+          <img src="assets/images/dice.png" alt="" />
+          <div>
+            <p>OSHIKATSU REWARD</p>
+            <h2 id="dice-wallet-title">サイコロ</h2>
+          </div>
+          <p class="dice_wallet__balance">
+            <output data-dice-balance aria-live="polite">--</output>
+            <span>個</span>
+          </p>
+        </div>
+        <p class="dice_wallet__status" data-dice-status role="status">残高を読み込んでいます。</p>
+        <div class="dice_wallet__rewards">
+          <h3>獲得方法</h3>
+          <ul>
+            <li>
+              <span>ログイン（1日1回）</span>
+              <strong>＋1個</strong>
+            </li>
+            <li>
+              <span>ペンライト・バッグ 各1個</span>
+              <strong>＋1個</strong>
+            </li>
+            <li>
+              <span>うちわ 1個</span>
+              <strong>＋2個</strong>
+            </li>
+            <li>
+              <span>双眼鏡 1個</span>
+              <strong>＋5個</strong>
+            </li>
+            <li>
+              <span>セット 1セット</span>
+              <strong>＋7個</strong>
+            </li>
+          </ul>
+          <p>
+            レンタル分は商品の発送時に付与します。セットはセット分のみで、発送後のキャンセルはできません。
+          </p>
+        </div>
+      </section>
+
       <section class="rental_summary">
         <a class="rental_summary__card" href="rental.html?view=history">
           <span class="rental_summary__heading">

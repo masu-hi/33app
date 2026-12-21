@@ -3563,6 +3563,242 @@ html.is-dark-favorite .product_detail__option_choice--message.is_selected {
     transition: none;
   }
 }
+.dice_reward_dialog {
+  position: fixed;
+  inset: 0;
+  width: min(390px, 100% - 32px);
+  max-width: 390px;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  margin: auto;
+  overflow: visible;
+  border: 0;
+  color: #353b60;
+  background: transparent;
+  font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+  text-align: center;
+}
+.dice_reward_dialog::backdrop {
+  background: rgba(53, 59, 96, 0.42);
+  backdrop-filter: blur(7px);
+}
+.dice_reward_dialog[open] {
+  display: block;
+}
+.dice_reward_dialog__card {
+  position: relative;
+  display: flex;
+  min-height: 480px;
+  padding: 28px 24px 24px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 28px;
+  background: linear-gradient(150deg, #fff 4%, #fbf1ff 62%, #eef7ff 100%);
+  box-shadow: 0 18px 56px rgba(53, 59, 96, 0.24), 7px 7px 0 #ff4fa1, 11px 11px 0 #ffed55;
+  animation: dice_reward_card_enter 420ms cubic-bezier(0.18, 0.8, 0.25, 1.15) both;
+}
+.dice_reward_dialog__close {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #51466f;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(53, 59, 96, 0.12);
+  font: inherit;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dice_reward_dialog__visual {
+  position: relative;
+  display: grid;
+  width: 190px;
+  height: 178px;
+  margin: 0 auto 4px;
+  place-items: center;
+}
+.dice_reward_dialog__visual::before {
+  position: absolute;
+  width: 142px;
+  height: 142px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f8e9ff, #e8f5ff);
+  content: "";
+}
+.dice_reward_dialog__dice {
+  position: relative;
+  z-index: 1;
+  width: 158px;
+  height: 158px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 8px rgba(116, 70, 150, 0.2));
+  animation: dice_reward_dice_pop 780ms 90ms cubic-bezier(0.18, 0.8, 0.25, 1.15) both;
+}
+.dice_reward_dialog__sparkle {
+  position: absolute;
+  z-index: 2;
+  color: #ff83bf;
+  font-size: 25px;
+  animation: dice_reward_sparkle 900ms ease-out both;
+}
+.dice_reward_dialog__sparkle--top_left {
+  top: 20px;
+  left: 18px;
+}
+.dice_reward_dialog__sparkle--top_right {
+  top: 16px;
+  right: 15px;
+  color: #a37bd3;
+  animation-delay: 100ms;
+}
+.dice_reward_dialog__sparkle--bottom_left {
+  bottom: 20px;
+  left: 24px;
+  color: #77a9e3;
+  animation-delay: 180ms;
+}
+.dice_reward_dialog__sparkle--bottom_right {
+  right: 20px;
+  bottom: 25px;
+  color: #f0ad54;
+  animation-delay: 240ms;
+}
+.dice_reward_dialog__label {
+  margin: 2px 0 8px;
+  color: #8755a8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.dice_reward_dialog__heading {
+  margin: 0;
+  color: #353b60;
+  font-size: clamp(20px, 5.5vw, 24px);
+  line-height: 1.5;
+}
+.dice_reward_dialog__amount {
+  display: flex;
+  min-width: 124px;
+  min-height: 58px;
+  padding: 8px 18px;
+  margin: 14px 0 10px;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  border: 2px solid #dcb4eb;
+  border-radius: 18px;
+  color: #ca438f;
+  background: #fff;
+  box-shadow: 3px 4px 0 #ffe38d;
+}
+.dice_reward_dialog__amount strong {
+  font-size: 30px;
+  line-height: 1;
+}
+.dice_reward_dialog__amount span {
+  font-size: 15px;
+  font-weight: 700;
+}
+.dice_reward_dialog__description {
+  max-width: 280px;
+  margin: 0 0 20px;
+  color: #514b6d;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.dice_reward_dialog__dismiss {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 24px;
+  color: #fff;
+  background: linear-gradient(100deg, #a277c8, #e66bab);
+  box-shadow: 0 4px 0 #b84d95;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dice_reward_dialog__dismiss:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b84d95;
+}
+
+@keyframes dice_reward_card_enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes dice_reward_dice_pop {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) rotate(-24deg) scale(0.55);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(-10px) rotate(10deg) scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+@keyframes dice_reward_sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-35deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.2) rotate(12deg);
+  }
+  100% {
+    opacity: 0.75;
+    transform: scale(1) rotate(0);
+  }
+}
+@media (max-height: 580px) {
+  .dice_reward_dialog__card {
+    min-height: 0;
+    padding: 20px 24px;
+  }
+  .dice_reward_dialog__visual {
+    width: 145px;
+    height: 130px;
+  }
+  .dice_reward_dialog__visual::before {
+    width: 108px;
+    height: 108px;
+  }
+  .dice_reward_dialog__dice {
+    width: 120px;
+    height: 120px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dice_reward_dialog__card,
+  .dice_reward_dialog__dice,
+  .dice_reward_dialog__sparkle {
+    animation: none;
+  }
+}
 :root {
   --color-background-stripe: color-mix(in srgb, var(--color-line, #ead5ee) 60%, transparent);
 }
@@ -11414,7 +11650,8 @@ select:not([multiple])[size="1"] {
 .binocular_filter_intro,
 .artist_content,
 .goods_content,
-.notice_page__content) {
+.notice_page__content,
+.dice_wallet) {
   position: relative;
   margin: 18px 14px 28px;
   padding: 20px 16px;
@@ -11565,6 +11802,139 @@ select:not([multiple])[size="1"] {
   background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 3px, transparent 4px) 0 0/21px 21px, linear-gradient(135deg, #ff4fa1, #bd8cff 55%, #48c8f5);
   box-shadow: 8px 8px 0 #ffed55, -4px -4px 0 #69d2ff;
   transform: rotate(-1deg);
+}
+
+.app_shell:not(.app_shell--home):not(.payment_page) > .dice_wallet {
+  display: grid;
+  gap: 14px;
+  margin: 20px 16px 28px;
+  padding: 18px;
+  border: 4px solid #30265d;
+  border-radius: 24px 6px 24px 6px;
+  color: #30265d;
+  background: radial-gradient(circle at 95% 5%, rgba(255, 255, 255, 0.7) 0 3px, transparent 4px) 0 0/22px 22px, linear-gradient(135deg, #fff8fd, #f1e6ff 55%, #eaf7ff);
+  box-shadow: 7px 7px 0 #ff4fa1, 11px 11px 0 #ffed55;
+}
+
+.dice_wallet__header {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.dice_wallet__header > img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.dice_wallet__header > div > p {
+  margin: 0 0 3px;
+  color: #8755a8;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.dice_wallet__header h2,
+.dice_wallet__rewards h3 {
+  margin: 0;
+  color: #30265d;
+  font-family: "M PLUS Rounded 1c", sans-serif;
+}
+
+.dice_wallet__header h2 {
+  font-size: 18px;
+}
+
+.dice_wallet__balance {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 2px solid #30265d;
+  border-radius: 8px 15px 8px 15px;
+  background: #fff;
+  box-shadow: 3px 3px 0 #ffed55;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dice_wallet__balance output {
+  color: #c33b91;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.dice_wallet__balance span {
+  font-size: 11px;
+}
+
+.dice_wallet__status {
+  margin: 0;
+  color: #52446d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dice_wallet__rewards {
+  padding-top: 12px;
+  border-top: 2px dashed #c9a7df;
+}
+
+.dice_wallet__rewards h3 {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.dice_wallet__rewards ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dice_wallet__rewards li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 7px 8px;
+  border: 1px solid #d5bee5;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.8);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.dice_wallet__rewards li strong {
+  flex: 0 0 auto;
+  color: #b83c8d;
+  font-size: 11px;
+}
+
+.dice_wallet__rewards li:first-child,
+.dice_wallet__rewards li:last-child {
+  grid-column: 1/-1;
+}
+
+.dice_wallet__rewards > p {
+  margin: 9px 0 0;
+  color: #625a73;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.rental_history_item__cancel_notice {
+  margin: 12px 0 0;
+  color: #7a568d;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .app_shell:not(.app_shell--home) .rental_summary__card {
