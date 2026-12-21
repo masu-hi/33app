@@ -35,6 +35,10 @@ for (const folder of ["js", "images"]) {
 }
 mkdirSync(join(output, "src", "scss"), { recursive: true });
 cpSync(join(root, "src", "scss", "style.css"), join(output, "src", "scss", "style.css"));
+cpSync(
+  join(root, "src", "scss", "sugoroku_map.css"),
+  join(output, "src", "scss", "sugoroku_map.css"),
+);
 console.log(
   "公開用ファイルをdistにまとめました。Cyberduckではdistの中身をアップロードしてください。",
 );
