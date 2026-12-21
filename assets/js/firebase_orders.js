@@ -16,6 +16,7 @@ import {
   inventoryRequirements,
   inventoryDayId,
 } from "./rental_inventory.js";
+import { diceRewardForOrder, hasShipmentStarted, shippedOrderStatuses } from "./dice_rewards.js";
 
 const sameOrder = (saved, order, userId) =>
   saved.userId === userId &&
@@ -188,6 +189,7 @@ export const changeRentalOrder = async (
     const order = { ...snapshot.data(), id: snapshot.id };
     if (action === "cancel" && order.status === "キャンセル") return order;
     if (action === "cancel") {
+      if (hasShipmentStarted(order)) throw new Error("発送後はキャンセルできません。");
       const changes = order.inventoryReserved
         ? await readInventoryChanges(
             transaction,
@@ -245,6 +247,65 @@ export const changeRentalOrder = async (
       updatedAt: serverTimestamp(),
     });
     return next;
+  });
+};
+
+export const updateRentalOrderStatus = async (orderId, status) => {
+  const user = await waitForUser();
+  if (!user || user.isAnonymous || !(await getDoc(doc(db, "admins", user.uid))).exists())
+    throw new Error("管理者としてログインしてください。");
+  if (!orderId || !["配送待ち", ...shippedOrderStatuses].includes(status))
+    throw new Error("配送状況を確認してください。");
+
+  return runTransaction(db, async (transaction) => {
+    const orderReference = doc(db, "orders", orderId);
+    const orderSnapshot = await transaction.get(orderReference);
+    if (!orderSnapshot.exists()) throw new Error("注文が見つかりません。");
+    const order = { ...orderSnapshot.data(), id: orderSnapshot.id };
+    if (order.status === "キャンセル") throw new Error("キャンセル済みの注文は更新できません。");
+
+    const shouldGrantDice = shippedOrderStatuses.includes(status) && !hasShipmentStarted(order);
+    const rewardCount = shouldGrantDice ? diceRewardForOrder(order) : 0;
+    const walletReference = shouldGrantDice
+      ? doc(db, "users", order.userId, "diceWallet", "current")
+      : null;
+    const rewardNotificationReference =
+      shouldGrantDice && rewardCount > 0
+        ? doc(db, "notifications", `dice-reward-${orderSnapshot.id}`)
+        : null;
+    const walletSnapshot = walletReference ? await transaction.get(walletReference) : null;
+    const rewardNotificationSnapshot = rewardNotificationReference
+      ? await transaction.get(rewardNotificationReference)
+      : null;
+    const wallet = walletSnapshot?.exists() ? walletSnapshot.data() : {};
+    const balance = wallet.balance ?? 0;
+    if (shouldGrantDice && (!Number.isSafeInteger(balance) || balance < 0))
+      throw new Error("サイコロの残高を確認できません。");
+
+    const changes = { status, updatedAt: serverTimestamp() };
+    if (shouldGrantDice) {
+      changes.diceRewardGranted = true;
+      changes.diceRewardCount = rewardCount;
+      changes.diceRewardedAt = serverTimestamp();
+      transaction.set(
+        walletReference,
+        { ...wallet, balance: balance + rewardCount, updatedAt: serverTimestamp() },
+        { merge: true },
+      );
+      if (rewardNotificationReference && !rewardNotificationSnapshot.exists()) {
+        transaction.set(rewardNotificationReference, {
+          userId: order.userId,
+          category: "order",
+          isRead: false,
+          title: "サイコロを獲得しました",
+          message: `レンタル商品の発送に伴い、サイコロを${rewardCount}個獲得しました。マイページで残高をご確認ください。`,
+          orderId: orderSnapshot.id,
+          createdAt: new Date().toISOString(),
+        });
+      }
+    }
+    transaction.update(orderReference, changes);
+    return { ...order, ...changes };
   });
 };
 

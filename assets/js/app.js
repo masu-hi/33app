@@ -155,9 +155,21 @@ const showToast = (message) => {
   }, 2200);
 };
 
-if (sessionStorage.getItem("loginTransition") === "true") {
+const showDiceLoginCelebration = () => {
+  import("./dice_reward_dialog.js")
+    .then(({ showDiceLoginReward }) => showDiceLoginReward())
+    .catch((error) => {
+      console.error("ログイン報酬の演出を表示できませんでした。", error);
+      showToast("ログインボーナスを受け取りました。");
+    });
+};
+
+const isLoginTransition = sessionStorage.getItem("loginTransition") === "true";
+if (isLoginTransition) {
   sessionStorage.removeItem("loginTransition");
+  sessionStorage.removeItem("diceRewardErrorShown");
   document.body.classList.add("is_arriving");
+  showDiceLoginCelebration();
 }
 const mainColors = {
   赤: "#f6cbd3",
@@ -357,8 +369,38 @@ favoriteColorButtons.forEach((button) => {
 const currentPage =
   document.body.dataset.page || window.location.pathname.split("/").pop() || "home.html";
 
+window.addEventListener("dice-wallet:rewarded", (event) => {
+  const amount = event.detail?.amount;
+  if (Number.isSafeInteger(amount) && amount > 0) showToast(`サイコロを${amount}個獲得しました！`);
+});
+
 userStateReady.then(async (api) => {
-  if (!api) return;
+  if (!api) {
+    const status = document.querySelector("[data-dice-status]");
+    if (status) status.textContent = "ログインするとサイコロの残高を確認できます。";
+    return;
+  }
+  let diceClaim;
+  try {
+    const { initializeDiceWallet } = await import("./firebase_dice.js");
+    diceClaim = await initializeDiceWallet();
+  } catch (error) {
+    console.error("サイコロのログイン報酬を付与できませんでした。", error);
+    const status = document.querySelector("[data-dice-status]");
+    const errorToastAlreadyShown = sessionStorage.getItem("diceRewardErrorShown") === "true";
+    sessionStorage.setItem("diceRewardErrorShown", "true");
+    if (status) {
+      status.textContent =
+        error.code === "permission-denied"
+          ? "サイコロへのアクセスが拒否されました。Firestoreルールの反映を確認してください。"
+          : error.message === "サイコロを確認するにはログインし直してください。"
+            ? error.message
+            : "サイコロを読み込めませんでした。通信状態を確認して再読み込みしてください。";
+    } else if (!errorToastAlreadyShown) {
+      showToast("ログイン報酬を確認できませんでした。通信状態を確認してください。");
+    }
+  }
+  if (diceClaim?.claimed && !isLoginTransition) showDiceLoginCelebration();
   try {
     const { showDailyCountdownReminder } = await import("./countdown_reminder.js");
     document.addEventListener("visibilitychange", () => {
@@ -1832,6 +1874,10 @@ const canExtendRentalOrder = (order) => {
     : window.getProductAvailableStockForDate?.(order.productId, nextDateKey) > 0;
 };
 
+const hasShipmentStarted = (order) =>
+  order?.diceRewardGranted === true ||
+  ["配送中", "配送完了", "返品待ち", "返品完了"].includes(order?.status);
+
 const createOrderId = () => {
   const now = new Date();
   const date = [
@@ -2174,10 +2220,17 @@ if (rentalHistoryPage) {
     }
     extensionLink.className = "rental_history_item__extension";
     article.append(extensionLink);
-    cancelLink.className = "rental_history_item__cancel";
-    cancelLink.href = `rental.html?view=cancel&order=${encodeURIComponent(order.id)}`;
-    cancelLink.textContent = "キャンセルする";
-    article.append(cancelLink);
+    if (hasShipmentStarted(order)) {
+      const notice = document.createElement("p");
+      notice.className = "rental_history_item__cancel_notice";
+      notice.textContent = "発送後のためキャンセルできません。";
+      article.append(notice);
+    } else {
+      cancelLink.className = "rental_history_item__cancel";
+      cancelLink.href = `rental.html?view=cancel&order=${encodeURIComponent(order.id)}`;
+      cancelLink.textContent = "キャンセルする";
+      article.append(cancelLink);
+    }
     list.append(article);
   });
 }
@@ -2208,33 +2261,41 @@ if (cancellationConfirm) {
         complete.hidden = false;
       };
 
-      if (order.status === "キャンセル") showComplete();
+      if (order.status === "キャンセル") {
+        showComplete();
+      } else if (hasShipmentStarted(order)) {
+        prompt.querySelector("h1").textContent = "発送後はキャンセルできません";
+        prompt.querySelector("dl").hidden = true;
+        prompt.querySelector("p").textContent =
+          "商品発送後のキャンセルは承っていません。ご不明な点はお問い合わせください。";
+        confirmButton.hidden = true;
+      } else {
+        confirmButton.addEventListener("click", async () => {
+          if (confirmButton.disabled) return;
+          const savedOrders = JSON.parse(appStorage.getItem("rentalOrders") || "[]");
+          const target = savedOrders.find((item) => item.id === orderId);
+          if (!target) return;
 
-      confirmButton.addEventListener("click", async () => {
-        if (confirmButton.disabled) return;
-        const savedOrders = JSON.parse(appStorage.getItem("rentalOrders") || "[]");
-        const target = savedOrders.find((item) => item.id === orderId);
-        if (!target) return;
-
-        confirmButton.disabled = true;
-        try {
-          const cancelled = await window.changeRentalOrder(target.id, "cancel");
-          appStorage.setItem(
-            "rentalOrders",
-            JSON.stringify(
-              savedOrders.map((item) => (item.id === cancelled.id ? cancelled : item)),
-            ),
-          );
-          showComplete();
-        } catch (error) {
-          showToast(
-            error.code
-              ? "キャンセルを保存できませんでした。もう一度お試しください。"
-              : error.message,
-          );
-          confirmButton.disabled = false;
-        }
-      });
+          confirmButton.disabled = true;
+          try {
+            const cancelled = await window.changeRentalOrder(target.id, "cancel");
+            appStorage.setItem(
+              "rentalOrders",
+              JSON.stringify(
+                savedOrders.map((item) => (item.id === cancelled.id ? cancelled : item)),
+              ),
+            );
+            showComplete();
+          } catch (error) {
+            showToast(
+              error.code
+                ? "キャンセルを保存できませんでした。もう一度お試しください。"
+                : error.message,
+            );
+            confirmButton.disabled = false;
+          }
+        });
+      }
     }
   }
 }

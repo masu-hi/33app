@@ -7,6 +7,9 @@ import { webcrypto } from "node:crypto";
 const logic = await import(
   `data:text/javascript,${encodeURIComponent(readFileSync(new URL("../assets/js/rental_inventory.js", import.meta.url), "utf8"))}`
 );
+const diceLogic = await import(
+  `data:text/javascript,${encodeURIComponent(readFileSync(new URL("../assets/js/dice_rewards.js", import.meta.url), "utf8"))}`
+);
 const source = readFileSync(new URL("../assets/js/firebase_orders.js", import.meta.url), "utf8")
   .replace(/import[\s\S]*?from\s+"[^"]+";/g, "")
   .replace(/export /g, "");
@@ -25,6 +28,7 @@ const fixture = () => {
   const context = {
     crypto: webcrypto,
     ...logic,
+    ...diceLogic,
     window: {
       PRODUCTS: { penlight: { id: "penlight", variants: [{ id: "default" }] } },
       userStorage: { setItem() {} },
@@ -38,6 +42,7 @@ const fixture = () => {
     where: (...args) => args,
     query: (path) => ({ path }),
     serverTimestamp: () => 0,
+    getDoc: async (path) => snapshots(path),
     getDocs: async ({ path }) => ({
       docs: [...store.keys()]
         .filter((key) => key.startsWith(`${path}/`) && store.get(key).userId === user.uid)
@@ -65,7 +70,10 @@ const fixture = () => {
       throw new Error("Transaction contention");
     },
   };
-  const api = vm.runInNewContext(`${source}\n({ saveRentalOrder, changeRentalOrder })`, context);
+  const api = vm.runInNewContext(
+    `${source}\n({ saveRentalOrder, changeRentalOrder, updateRentalOrderStatus })`,
+    context,
+  );
   return { store, api };
 };
 
@@ -139,6 +147,49 @@ test("キャンセルと注文の再試行で予約数を重複更新しない",
   assert.equal(store.get("inventoryDays/penlight__default__2026-11-01").reservedCount, 0);
   await api.saveRentalOrder(order("second"));
   assert.equal(store.get("inventoryDays/penlight__default__2026-11-01").reservedCount, 1);
+});
+
+test("発送時のサイコロは数量分を一度だけ付与する", async () => {
+  const { api, store } = fixture();
+  store.set("admins/test-user", { role: "admin" });
+  store.set("orders/binocular-order", {
+    ...order("binocular-order"),
+    productId: "binoculars",
+    quantity: 2,
+    userId: "test-user",
+  });
+
+  await Promise.all([
+    api.updateRentalOrderStatus("binocular-order", "配送中"),
+    api.updateRentalOrderStatus("binocular-order", "配送中"),
+  ]);
+  await api.updateRentalOrderStatus("binocular-order", "配送完了");
+
+  assert.equal(store.get("users/test-user/diceWallet/current").balance, 10);
+  assert.equal(store.get("orders/binocular-order").diceRewardCount, 10);
+  assert.equal(store.get("orders/binocular-order").diceRewardGranted, true);
+  const notice = store.get("notifications/dice-reward-binocular-order");
+  assert.equal(notice.userId, "test-user");
+  assert.equal(notice.category, "order");
+  assert.equal(notice.isRead, false);
+  assert.equal(notice.orderId, "binocular-order");
+  assert.match(notice.message, /サイコロを10個獲得しました/);
+  assert.equal(
+    [...store.keys()].filter((path) => path.startsWith("notifications/dice-reward-")).length,
+    1,
+  );
+});
+
+test("発送後の注文はキャンセルできない", async () => {
+  const { api, store } = fixture();
+  store.set("orders/shipped-order", {
+    ...order("shipped-order"),
+    status: "配送中",
+    inventoryReserved: true,
+  });
+
+  await assert.rejects(api.changeRentalOrder("shipped-order", "cancel"), /発送後/);
+  assert.equal(store.get("orders/shipped-order").status, "配送中");
 });
 
 test("翌日在庫がなければ延長せず、空けば1日だけ延長する", async () => {

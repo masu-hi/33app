@@ -51,6 +51,39 @@ service cloud.firestore {
         allow read, write: if isOwner(userId);
       }
 
+      match /diceWallet/{walletId} {
+        function validDailyDiceClaim(data) {
+          let japanNow = request.time + duration.value(9, "h");
+          return walletId == "current"
+            && data.keys().hasAll(["balance", "lastLoginAt", "lastLoginYear", "lastLoginMonth", "lastLoginDay", "updatedAt"])
+            && data.keys().hasOnly(["balance", "lastLoginAt", "lastLoginYear", "lastLoginMonth", "lastLoginDay", "updatedAt"])
+            && data.balance is int && data.balance >= 1
+            && data.lastLoginAt == request.time
+            && data.lastLoginYear == japanNow.year()
+            && data.lastLoginMonth == japanNow.month()
+            && data.lastLoginDay == japanNow.day()
+            && data.updatedAt == request.time;
+        }
+
+        function isNewJapanDay() {
+          let japanNow = request.time + duration.value(9, "h");
+          return resource.data.get("lastLoginYear", 0) != japanNow.year()
+            || resource.data.get("lastLoginMonth", 0) != japanNow.month()
+            || resource.data.get("lastLoginDay", 0) != japanNow.day();
+        }
+
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if isAdmin()
+          || (isOwner(userId) && validDailyDiceClaim(request.resource.data)
+            && request.resource.data.balance == 1);
+        allow update: if isAdmin()
+          || (isOwner(userId) && validDailyDiceClaim(request.resource.data)
+            && isNewJapanDay()
+            && resource.data.balance is int
+            && request.resource.data.balance == resource.data.balance + 1);
+        allow delete: if isAdmin();
+      }
+
       match /countdown/{documentId} {
         function validCountdown() {
           let data = request.resource.data;
@@ -78,6 +111,8 @@ service cloud.firestore {
       allow update: if isAdmin() || (
         isOwner(resource.data.userId) && (
           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "cancelledAt", "updatedAt"])
+            && resource.data.get("status", "配送待ち") == "配送待ち"
+            && resource.data.get("diceRewardGranted", false) == false
             && request.resource.data.status == "キャンセル")
           || (resource.data.status != "キャンセル" && resource.data.status != "返品完了"
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["returnDate", "period", "extensionCount", "extensionTotal", "lastExtensionPayment", "updatedAt"])
