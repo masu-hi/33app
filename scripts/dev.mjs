@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { spawn } from "node:child_process";
 
-const port = 4173;
+let port = 4173;
 const root = process.cwd();
 const mimeTypes = {
   ".css": "text/css; charset=utf-8",
@@ -46,9 +46,22 @@ const server = createServer((request, response) => {
   createReadStream(filePath).pipe(response);
 });
 
-server.listen(port, () => {
+server.on("error", (error) => {
+  if (error.code === "EADDRINUSE" && port < 4273) {
+    console.log(`${port}番ポートは使用中です。${port + 1}番で起動します。`);
+    port += 1;
+    server.listen(port);
+    return;
+  }
+  console.error("開発サーバーを起動できませんでした。", error.message);
+  sass.kill("SIGTERM");
+  process.exit(1);
+});
+
+server.on("listening", () => {
   console.log(`\nおしりーすを起動しました: http://localhost:${port}\n`);
 });
+server.listen(port);
 
 const stop = () => {
   sass.kill("SIGTERM");

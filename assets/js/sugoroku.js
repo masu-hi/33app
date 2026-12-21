@@ -197,6 +197,30 @@ const moveTo = async (target) => {
   }
 };
 
+const warpToStart = async () => {
+  rollLabel.textContent = "ワープ中…";
+  if (!reducedMotion.matches) {
+    await character.animate(
+      [
+        { transform: "scale(1)", opacity: 1 },
+        { transform: "scale(0) rotate(180deg)", opacity: 0 },
+      ],
+      { duration: 450, easing: "ease-in" },
+    ).finished;
+  }
+  position = 0;
+  renderTrack();
+  if (!reducedMotion.matches) {
+    await character.animate(
+      [
+        { transform: "scale(0) rotate(-180deg)", opacity: 0 },
+        { transform: "scale(1)", opacity: 1 },
+      ],
+      { duration: 450, easing: "ease-out" },
+    ).finished;
+  }
+};
+
 const resolveLanding = async () => {
   while (true) {
     const type = tileTypeAt(position);
@@ -219,7 +243,8 @@ const resolveLanding = async () => {
     if (type !== "forward" && type !== "back" && type !== "reset") return;
     const destination = type === "reset" ? 0 : Math.max(0, position + pattern.move);
     await pause(reducedMotion.matches ? 150 : 650);
-    await moveTo(destination);
+    if (type === "reset") await warpToStart();
+    else await moveTo(destination);
   }
 };
 
@@ -227,8 +252,8 @@ const resolveLanding = async () => {
 const resultRotations = [
   [0, 0],
   [0, -90],
-  [90, 0],
   [-90, 0],
+  [90, 0],
   [0, 90],
   [0, 180],
 ];

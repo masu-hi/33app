@@ -168,7 +168,7 @@ test("3マス戻る文章なら実際に3マス戻り、スタートより前へ
   assert.ok(game.messages().includes("反対方向の電車に乗っちゃった！\n３マスもどる"));
 });
 
-test("スタートへは1マスずつ戻り、通過した無料マスの効果を発生させない", async () => {
+test("スタートへワープし、途中のマスを通らず無料マスの効果も発生させない", async () => {
   const game = fixture([0.99, 0, 0, 0, 0]);
   await game.roll();
   assert.equal(game.get("[data-roll-label]").textContent, "もう一度振る");
@@ -176,20 +176,20 @@ test("スタートへは1マスずつ戻り、通過した無料マスの効果�
   assert.deepEqual(game.errors, []);
   assert.equal(game.get("[data-stock-count]").textContent, "19");
   assert.equal(game.get("[data-position]").textContent, "スタート");
-  assert.deepEqual(game.positions().slice(-8), [
-    "7マス目",
-    "6マス目",
-    "5マス目",
-    "4マス目",
-    "3マス目",
-    "2マス目",
-    "1マス目",
-    "スタート",
-  ]);
+  assert.deepEqual(game.positions().slice(-3), ["6マス目", "7マス目", "スタート"]);
   assert.equal(
     game.messages().filter((message) => message.includes("もう一度サイコロを振る")).length,
     1,
   );
+});
+
+test("3と4の面が結果に合わせて正面を向く", async () => {
+  const three = fixture([0.4, 0.99, 0]);
+  await three.roll();
+  assert.equal(three.get("[data-dice]").style.transform, "rotateX(-90deg) rotateY(0deg)");
+  const four = fixture([0.6, 0]);
+  await four.roll();
+  assert.equal(four.get("[data-dice]").style.transform, "rotateX(90deg) rotateY(0deg)");
 });
 
 test("効果で移動した先がミッションなら選択ボタンを出し、選択まで追加操作を防ぐ", async () => {
