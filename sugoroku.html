@@ -102,16 +102,19 @@
       </footer>
     </main>
 
-    <dialog class="sugoroku_map" data-map-dialog aria-labelledby="map-title">
-      <h2 id="map-title">全体マップ</h2>
-      <p>全体マップはただいま制作中です。</p>
-      <p>完成したデザインをこちらに追加します。</p>
+    <dialog class="sugoroku__map_dialog" data-map-dialog aria-label="全体マップ">
+      <iframe
+        class="sugoroku__map_frame"
+        data-map-frame
+        src="sugoroku_map.html"
+        title="すごろく全体マップ"
+      ></iframe>
       <form method="dialog">
-        <button class="sugoroku_map__close" type="submit">すごろくに戻る</button>
+        <button class="sugoroku__map_close" type="submit">閉じる</button>
       </form>
     </dialog>
     <dialog
-      class="sugoroku_map sugoroku_mission"
+      class="sugoroku_dialog sugoroku_mission"
       data-mission-dialog
       aria-labelledby="mission-title"
     >
@@ -130,11 +133,11 @@
         hidden
       />
       <p data-mission-status role="status" aria-live="polite"></p>
-      <button class="sugoroku_map__close" type="button" data-complete-mission disabled>
+      <button class="sugoroku_dialog__close" type="button" data-complete-mission disabled>
         写真を貼って達成する
       </button>
       <form method="dialog">
-        <button class="sugoroku_map__close" type="submit">選択に戻る</button>
+        <button class="sugoroku_dialog__close" type="submit">選択に戻る</button>
       </form>
     </dialog>
     <noscript>サイコロを振るにはJavaScriptを有効にしてください。</noscript>
