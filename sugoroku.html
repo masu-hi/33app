@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fff0b8" />
+    <title>推し活すごろく｜おしりーす</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="src/scss/style.css" />
+    <script type="module" src="assets/js/sugoroku.js"></script>
+  </head>
+  <body class="sugoroku_page">
+    <main class="sugoroku" aria-labelledby="sugoroku-title">
+      <h1 class="sugoroku__heading" id="sugoroku-title">
+        <img
+          class="sugoroku__heart sugoroku__heart--left"
+          src="assets/images/sugoroku_heart.webp"
+          alt=""
+        />
+        <span data-position>スタート</span>
+        <img
+          class="sugoroku__heart sugoroku__heart--right"
+          src="assets/images/sugoroku_heart.webp"
+          alt=""
+        />
+      </h1>
+
+      <section class="sugoroku__message" aria-label="マスの案内">
+        <img
+          class="sugoroku__ribbon sugoroku__ribbon--message"
+          src="assets/images/sugoroku_ribbon.webp"
+          alt=""
+        />
+        <p data-message role="status" aria-live="polite" aria-atomic="true">
+          お出かけの準備はできた？
+          <br />
+          サイコロを振って出発しよう♪
+        </p>
+        <div class="sugoroku__mission_actions" data-mission-actions hidden>
+          <button type="button" data-start-mission>ミッションに挑戦する</button>
+          <button type="button" data-skip-mission>先に進む</button>
+        </div>
+      </section>
+
+      <section class="sugoroku__scene" aria-label="すごろくの現在地">
+        <div class="sugoroku__character" data-character aria-label="キャラクターの配置場所">
+          <!-- キャラクター画像が完成したら、ここにimg要素を配置します。 -->
+          <span class="sugoroku__character_shadow" aria-hidden="true"></span>
+        </div>
+        <div class="sugoroku__track_window">
+          <ol class="sugoroku__track" data-track aria-label="現在地の前後のマス"></ol>
+        </div>
+      </section>
+
+      <div class="sugoroku__dice_stage" data-dice-stage hidden>
+        <div class="sugoroku__dice_circle">
+          <span class="sugoroku__dice_shadow" data-dice-shadow aria-hidden="true"></span>
+          <div class="sugoroku__dice" data-dice role="img" aria-label="サイコロを振っています">
+            <span class="sugoroku__dice_face sugoroku__dice_face--one"></span>
+            <span class="sugoroku__dice_face sugoroku__dice_face--two"></span>
+            <span class="sugoroku__dice_face sugoroku__dice_face--three"></span>
+            <span class="sugoroku__dice_face sugoroku__dice_face--four"></span>
+            <span class="sugoroku__dice_face sugoroku__dice_face--five"></span>
+            <span class="sugoroku__dice_face sugoroku__dice_face--six"></span>
+          </div>
+          <p class="sugoroku__dice_result" data-dice-result role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <footer class="sugoroku__controls">
+        <button class="sugoroku__roll" type="button" data-roll>
+          <img
+            class="sugoroku__ribbon sugoroku__ribbon--button"
+            src="assets/images/sugoroku_ribbon.webp"
+            alt=""
+          />
+          <img class="sugoroku__dice_icon" src="assets/images/sugoroku_dice_icon.webp" alt="" />
+          <span data-roll-label>サイコロを振る</span>
+        </button>
+        <div class="sugoroku__navigation">
+          <button class="sugoroku__map_button" type="button" data-open-map>
+            <img class="sugoroku__map_icon" src="assets/images/map.webp" alt="" />
+            全体を見る
+          </button>
+          <span class="sugoroku__stock" aria-label="サイコロ残り20個" data-stock>
+            <img src="assets/images/sugoroku_dice_icon.webp" alt="" />
+            <span aria-hidden="true">
+              ×
+              <span data-stock-count>20</span>
+            </span>
+          </span>
+          <a class="sugoroku__home" href="home.html" aria-label="アプリのホームへ戻る">
+            <img src="assets/images/home-icon--outline.png" alt="" />
+          </a>
+        </div>
+        <p class="sugoroku__preview_note">画面確認用・サイコロ20個からお試しできます</p>
+      </footer>
+    </main>
+
+    <dialog class="sugoroku_map" data-map-dialog aria-labelledby="map-title">
+      <h2 id="map-title">全体マップ</h2>
+      <p>全体マップはただいま制作中です。</p>
+      <p>完成したデザインをこちらに追加します。</p>
+      <form method="dialog">
+        <button class="sugoroku_map__close" type="submit">すごろくに戻る</button>
+      </form>
+    </dialog>
+    <dialog
+      class="sugoroku_map sugoroku_mission"
+      data-mission-dialog
+      aria-labelledby="mission-title"
+    >
+      <h2 id="mission-title">推し活ミッション</h2>
+      <p class="sugoroku_mission__task" data-mission-task></p>
+      <p>写真をこのマスに貼ると、サイコロ２個ゲット！</p>
+      <p>今は挑戦せず、先に進むこともできます。</p>
+      <label class="sugoroku_mission__upload">
+        写真を選ぶ
+        <input type="file" accept="image/*" data-mission-file required />
+      </label>
+      <img
+        class="sugoroku_mission__photo"
+        data-mission-photo
+        alt="選択したミッションの写真"
+        hidden
+      />
+      <p data-mission-status role="status" aria-live="polite"></p>
+      <button class="sugoroku_map__close" type="button" data-complete-mission disabled>
+        写真を貼って達成する
+      </button>
+      <form method="dialog">
+        <button class="sugoroku_map__close" type="submit">選択に戻る</button>
+      </form>
+    </dialog>
+    <noscript>サイコロを振るにはJavaScriptを有効にしてください。</noscript>
+  </body>
+</html>
