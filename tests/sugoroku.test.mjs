@@ -1,0 +1,179 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const source = readFileSync(new URL("../assets/js/sugoroku.js", import.meta.url), "utf8");
+
+const fixture = (randomValues) => {
+  const elements = new Map();
+  const events = [];
+  const errors = [];
+
+  class Element {
+    constructor(tagName = "div", selector = "") {
+      this.tagName = tagName.toUpperCase();
+      this.selector = selector;
+      this.listeners = {};
+      this.style = {};
+      this.hidden = false;
+      this.disabled = false;
+      this.attributes = new Map();
+      const classes = new Set();
+      this.classList = {
+        add: (name) => classes.add(name),
+        remove: (name) => classes.delete(name),
+      };
+    }
+    set textContent(value) {
+      this.text = String(value);
+      if (this.selector === "[data-message]" || this.selector === "[data-position]") {
+        events.push({ selector: this.selector, text: this.text });
+      }
+    }
+    get textContent() {
+      return this.text || "";
+    }
+    addEventListener(name, handler) {
+      this.listeners[name] = handler;
+    }
+    setAttribute(name, value) {
+      this.attributes.set(name, value);
+    }
+    removeAttribute(name) {
+      this.attributes.delete(name);
+    }
+    append() {}
+    replaceChildren() {}
+    animate(frames) {
+      if (this.selector === "[data-track]") {
+        events.push({ selector: this.selector, transform: frames.at(-1).transform });
+      }
+      return { finished: Promise.resolve(), cancel() {} };
+    }
+  }
+
+  const get = (selector) => {
+    if (!elements.has(selector)) elements.set(selector, new Element("div", selector));
+    return elements.get(selector);
+  };
+  const random = Object.create(Math);
+  const values = [...randomValues];
+  random.random = () => {
+    assert.ok(values.length, "想定外の抽選が発生していない");
+    return values.shift();
+  };
+  vm.runInNewContext(source, {
+    document: { querySelector: get, createElement: (tag) => new Element(tag) },
+    window: {
+      matchMedia: () => ({ matches: false }),
+      setTimeout: (handler) => queueMicrotask(handler),
+    },
+    Math: random,
+    console: { error: (...args) => errors.push(args) },
+  });
+  events.length = 0;
+  return {
+    get,
+    events,
+    errors,
+    roll: () => get("[data-roll]").listeners.click(),
+    messages: () =>
+      events.filter((event) => event.selector === "[data-message]").map((event) => event.text),
+    positions: () =>
+      events.filter((event) => event.selector === "[data-position]").map((event) => event.text),
+  };
+};
+
+test("全文表示後に指定数だけ進み・戻り、再訪した移動先の効果も順に発生する", async () => {
+  // 2へ到着 → 1進んで3 → 1戻って2 → 2進んで4。
+  const game = fixture([0.2, 0, 0, 0.4, 0]);
+  await game.roll();
+  assert.deepEqual(game.errors, []);
+  assert.equal(game.get("[data-position]").textContent, "4マス目");
+  assert.equal(game.get("[data-stock-count]").textContent, "19");
+  assert.deepEqual(game.messages(), [
+    "何が出るかな…？",
+    "信号がちょうど青に！足取りも軽やか♪\n１マス進む",
+    "ぬいのお洋服を忘れちゃった！\n１マスもどる",
+    "推し友が近道を教えてくれた！\n２マス進む",
+    "ひと休みしながら、推し活を楽しもう♪",
+  ]);
+  const fullText = game.events.findIndex((event) => event.text?.endsWith("１マス進む"));
+  const followingMovement = game.events.findIndex((event) => event.text === "3マス目");
+  assert.ok(fullText < followingMovement);
+  assert.ok(
+    game.events.some((event) => event.transform === "translateX(calc(1 * var(--tile-step)))"),
+  );
+  assert.ok(
+    game.events.some((event) => event.transform === "translateX(calc(-1 * var(--tile-step)))"),
+  );
+});
+
+test("3マス戻る文章なら実際に3マス戻り、スタートより前へ進まない", async () => {
+  const game = fixture([0.4, 0.99, 0]);
+  await game.roll();
+  assert.deepEqual(game.errors, []);
+  assert.deepEqual(game.positions(), [
+    "スタート",
+    "1マス目",
+    "2マス目",
+    "3マス目",
+    "2マス目",
+    "1マス目",
+    "スタート",
+  ]);
+  assert.ok(game.messages().includes("反対方向の電車に乗っちゃった！\n３マスもどる"));
+});
+
+test("スタートへは1マスずつ戻り、通過した無料マスの効果を発生させない", async () => {
+  const game = fixture([0.99, 0, 0, 0, 0]);
+  await game.roll();
+  assert.equal(game.get("[data-roll-label]").textContent, "もう一度振る");
+  await game.roll();
+  assert.deepEqual(game.errors, []);
+  assert.equal(game.get("[data-stock-count]").textContent, "19");
+  assert.equal(game.get("[data-position]").textContent, "スタート");
+  assert.deepEqual(game.positions().slice(-8), [
+    "7マス目",
+    "6マス目",
+    "5マス目",
+    "4マス目",
+    "3マス目",
+    "2マス目",
+    "1マス目",
+    "スタート",
+  ]);
+  assert.equal(
+    game.messages().filter((message) => message.includes("もう一度サイコロを振る")).length,
+    1,
+  );
+});
+
+test("効果で移動した先がミッションなら選択ボタンを出し、選択まで追加操作を防ぐ", async () => {
+  const game = fixture([0.2, 0.99, 0]);
+  await game.roll();
+  assert.deepEqual(game.errors, []);
+  assert.equal(game.get("[data-position]").textContent, "5マス目");
+  assert.equal(game.get("[data-mission-actions]").hidden, false);
+  assert.equal(game.get("[data-roll]").disabled, true);
+  assert.equal(
+    game.get("[data-mission-task]").textContent,
+    "今日は推し色さがし♪\n身の回りの推し色を撮影しよう！",
+  );
+  await game.roll();
+  assert.equal(game.get("[data-stock-count]").textContent, "19");
+  game.get("[data-skip-mission]").listeners.click();
+  assert.equal(game.get("[data-roll]").disabled, false);
+});
+
+test("移動と効果が終わるまで連打してもサイコロ消費と移動が重複しない", async () => {
+  const game = fixture([0.6, 0]);
+  const first = game.roll();
+  await game.roll();
+  await first;
+  assert.deepEqual(game.errors, []);
+  assert.equal(game.get("[data-stock-count]").textContent, "19");
+  assert.equal(game.get("[data-position]").textContent, "4マス目");
+  assert.equal(game.get("[data-roll]").disabled, false);
+});
