@@ -9,6 +9,8 @@ const fixture = (randomValues) => {
   const elements = new Map();
   const events = [];
   const errors = [];
+  const windowListeners = {};
+  const mapMessages = [];
 
   class Element {
     constructor(tagName = "div", selector = "") {
@@ -43,6 +45,12 @@ const fixture = (randomValues) => {
     removeAttribute(name) {
       this.attributes.delete(name);
     }
+    showModal() {
+      this.open = true;
+    }
+    close() {
+      this.open = false;
+    }
     append() {}
     replaceChildren() {}
     animate(frames) {
@@ -63,11 +71,18 @@ const fixture = (randomValues) => {
     assert.ok(values.length, "想定外の抽選が発生していない");
     return values.shift();
   };
+  get("[data-map-frame]").contentWindow = {
+    postMessage: (data, origin) => mapMessages.push({ data, origin }),
+  };
   vm.runInNewContext(source, {
     document: { querySelector: get, createElement: (tag) => new Element(tag) },
     window: {
       matchMedia: () => ({ matches: false }),
       setTimeout: (handler) => queueMicrotask(handler),
+      addEventListener: (name, handler) => {
+        windowListeners[name] = handler;
+      },
+      location: { origin: "https://example.test" },
     },
     Math: random,
     console: { error: (...args) => errors.push(args) },
@@ -77,6 +92,8 @@ const fixture = (randomValues) => {
     get,
     events,
     errors,
+    mapMessages,
+    windowListeners,
     roll: () => get("[data-roll]").listeners.click(),
     messages: () =>
       events.filter((event) => event.selector === "[data-message]").map((event) => event.text),
@@ -84,6 +101,31 @@ const fixture = (randomValues) => {
       events.filter((event) => event.selector === "[data-position]").map((event) => event.text),
   };
 };
+
+test("独立した全体マップに現在地を渡し、マップ自身からの終了要求だけを受け付ける", async () => {
+  const game = fixture([0.6, 0]);
+  await game.roll();
+  game.get("[data-open-map]").listeners.click();
+  const snapshot = game.mapMessages.at(-1);
+  assert.equal(snapshot.origin, "https://example.test");
+  assert.equal(snapshot.data.state.position, 4);
+  assert.equal(snapshot.data.state.tiles[5].type, "mission");
+  assert.equal(game.get("[data-map-dialog]").open, true);
+  game.windowListeners.message({
+    origin: "https://other.test",
+    source: game.get("[data-map-frame]").contentWindow,
+    data: { type: "sugoroku:map-close" },
+  });
+  assert.equal(game.get("[data-map-dialog]").open, true);
+  game.windowListeners.message({
+    origin: "https://example.test",
+    source: game.get("[data-map-frame]").contentWindow,
+    data: { type: "sugoroku:map-close" },
+  });
+  assert.equal(game.get("[data-map-dialog]").open, false);
+  assert.equal(game.get("[data-position]").textContent, "4マス目");
+  assert.equal(game.get("[data-stock-count]").textContent, "19");
+});
 
 test("全文表示後に指定数だけ進み・戻り、再訪した移動先の効果も順に発生する", async () => {
   // 2へ到着 → 1進んで3 → 1戻って2 → 2進んで4。

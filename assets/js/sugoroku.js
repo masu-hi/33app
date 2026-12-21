@@ -59,6 +59,7 @@ const controls = document.querySelector(".sugoroku__controls");
 const diceResult = document.querySelector("[data-dice-result]");
 const character = document.querySelector("[data-character]");
 const mapDialog = document.querySelector("[data-map-dialog]");
+const mapFrame = document.querySelector("[data-map-frame]");
 const missionActions = document.querySelector("[data-mission-actions]");
 const missionDialog = document.querySelector("[data-mission-dialog]");
 const missionFile = document.querySelector("[data-mission-file]");
@@ -385,7 +386,31 @@ completeMission.addEventListener("click", async () => {
   }
 });
 
-document.querySelector("[data-open-map]").addEventListener("click", () => mapDialog.showModal());
+const sendMapState = () => {
+  // 45マスは表示連携用の仮データです。ゲームのゴール条件は変更しません。
+  const tiles = Array.from({ length: Math.max(46, position + 6) }, (_, number) => {
+    const type = tileTypeAt(number);
+    return {
+      number,
+      type,
+      label: number === 0 ? "スタート" : tileLabels[type],
+      symbol: number === 0 ? "" : tileSymbols[type],
+    };
+  });
+  mapFrame.contentWindow?.postMessage(
+    { type: "sugoroku:map-state", state: { position, tiles, isPreview: true } },
+    window.location.origin,
+  );
+};
+mapFrame.addEventListener("load", sendMapState);
+document.querySelector("[data-open-map]").addEventListener("click", () => {
+  mapDialog.showModal();
+  sendMapState();
+});
+window.addEventListener("message", (event) => {
+  if (event.origin !== window.location.origin || event.source !== mapFrame.contentWindow) return;
+  if (event.data?.type === "sugoroku:map-close") mapDialog.close();
+});
 mapDialog.addEventListener("click", (event) => {
   if (event.target !== mapDialog) return;
   const bounds = mapDialog.getBoundingClientRect();

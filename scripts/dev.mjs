@@ -19,8 +19,8 @@ const sass = spawn(
   process.platform === "win32" ? "npx.cmd" : "npx",
   [
     "sass",
-    "src/scss/style.scss",
-    "src/scss/style.css",
+    "src/scss/style.scss:src/scss/style.css",
+    "src/scss/sugoroku_map.scss:src/scss/sugoroku_map.css",
     "--watch",
     "--style=expanded",
     "--no-source-map",

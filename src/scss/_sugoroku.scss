@@ -421,12 +421,13 @@
   &__dice_face {
     position: absolute;
     inset: 0;
-    border: 1px solid #c0a1d8;
-    border-radius: 5px;
+    border: 2px solid #9972bf;
+    border-radius: 6px;
     backface-visibility: hidden;
     background-image: url("../../assets/images/sugoroku_dice_faces.webp");
     background-size: 300% 200%;
     background-color: #fff8ff;
+    box-shadow: inset 0 0 0 1px #ffffff80;
 
     &--one {
       background-position: 0 0;
@@ -472,7 +473,7 @@
   }
 }
 
-.sugoroku_map {
+.sugoroku_dialog {
   width: min(90%, 360px);
   padding: 28px 20px;
   border: 2px solid #b387d4;
@@ -501,6 +502,40 @@
     background: #f8d7e8;
     cursor: pointer;
   }
+}
+
+.sugoroku__map_dialog {
+  width: min(100% - 24px, 430px);
+  height: min(90svh, 860px);
+  max-height: 90svh;
+  padding: 0;
+  border: 2px solid #b387d4;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fff0b8;
+
+  &::backdrop {
+    background: #45355666;
+  }
+}
+
+.sugoroku__map_frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.sugoroku__map_close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  padding: 6px 12px;
+  border: 1px solid #b387d4;
+  border-radius: 20px;
+  background: #fff9ec;
+  color: #353b60;
+  font: inherit;
+  cursor: pointer;
 }
 
 @media (min-width: 768px) {
