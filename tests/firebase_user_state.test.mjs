@@ -249,7 +249,7 @@ test("別アカウントの会員情報・色を混ぜず、ログアウト後�
   assert.equal(server.store.get("users/alice").favorite_color, "ピンク");
 });
 
-test("プロフィール更新のイベントで名前・メイン色・反対色・線を画面へ反映する", () => {
+test("プロフィール更新のイベントで名前・メイン色・アクセント色・線を画面へ反映する", () => {
   const app = readFileSync(new URL("../assets/js/app.js", import.meta.url), "utf8");
   const paletteCode = app.slice(
     app.indexOf("const mainColors ="),
@@ -265,6 +265,7 @@ test("プロフィール更新のイベントで名前・メイン色・反対�
   let profile = {};
   let handler;
   let selectedColor;
+  let previewColor;
   vm.runInNewContext(
     `let activeAccountEmail; let favoriteColor;\n${paletteCode}\n${listenerCode}`,
     {
@@ -285,6 +286,9 @@ test("プロフィール更新のイベントで名前・メイン色・反対�
       updateFavoriteColorButtons: (value) => {
         selectedColor = value;
       },
+      updateFavoriteColorPreview: (value) => {
+        previewColor = value;
+      },
       accountNameElement,
     },
   );
@@ -294,15 +298,20 @@ test("プロフィール更新のイベントで名前・メイン色・反対�
   assert.equal(styles.get("--color-main"), "#bfd2f5");
   assert.equal(styles.get("--color-gradient-end"), "#fff0f2");
   assert.equal(styles.get("--color-gradient-line"), "#e8b4bd");
+  assert.equal(styles.get("--color-accent"), "#669ae1");
+  assert.equal(styles.get("--color-accent-sub"), "#a68ee3");
   assert.equal(styles.get("--color-line"), "#ccd9f1");
   assert.equal(selectedColor, "青");
+  assert.equal(previewColor, "青");
   profile = { favorite_color: "黒" };
   handler();
   assert.equal(classes.get("is-dark-favorite"), true);
+  assert.equal(previewColor, "黒");
   profile = {};
   handler();
   assert.equal(classes.get("is-dark-favorite"), false);
   assert.equal(styles.get("--color-main"), "#f6ecf8");
+  assert.equal(previewColor, "ピンク");
 });
 
 const reservation = {

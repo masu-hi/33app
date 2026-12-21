@@ -219,6 +219,30 @@ const gradientTextColors = {
   白: "#ffffff",
   黒: "#353b60",
 };
+const accentColors = {
+  赤: "#df6f82",
+  青: "#669ae1",
+  ピンク: "#e98bb9",
+  紫: "#9b72c8",
+  緑: "#66b982",
+  黄色: "#d4a737",
+  オレンジ: "#e38a52",
+  水色: "#65bccc",
+  白: "#8a8a93",
+  黒: "#767783",
+};
+const accentSubColors = {
+  赤: "#cc9ad9",
+  青: "#a68ee3",
+  ピンク: "#b895dd",
+  紫: "#e99ac0",
+  緑: "#e5b560",
+  黄色: "#79b98c",
+  オレンジ: "#b798df",
+  水色: "#e697b5",
+  白: "#b3b3bb",
+  黒: "#c5c6d5",
+};
 const lineColors = {
   赤: "#f2cbd4",
   青: "#ccd9f1",
@@ -240,6 +264,8 @@ const applyFavoriteColor = (color) => {
   document.documentElement.style.setProperty("--color-gradient-end", gradientEndColors[color]);
   document.documentElement.style.setProperty("--color-gradient-line", gradientLineColors[color]);
   document.documentElement.style.setProperty("--color-gradient-text", gradientTextColors[color]);
+  document.documentElement.style.setProperty("--color-accent", accentColors[color]);
+  document.documentElement.style.setProperty("--color-accent-sub", accentSubColors[color]);
   document.documentElement.style.setProperty("--color-line", lineColors[color]);
   document.documentElement.classList.toggle("is-dark-favorite", color === "黒");
 };
@@ -283,23 +309,38 @@ const updateFavoriteColorButtons = (color) => {
   });
 };
 
+const favoriteColorPreviewName = document.querySelector("[data-color-preview-name]");
+const updateFavoriteColorPreview = (color) => {
+  if (favoriteColorPreviewName) favoriteColorPreviewName.textContent = color || "未選択";
+};
+
 updateFavoriteColorButtons(favoriteColor);
+updateFavoriteColorPreview(favoriteColor);
 
 favoriteColorButtons.forEach((button) => {
   button.addEventListener("click", async () => {
     if (button.disabled) return;
+    const nextColor = button.dataset.favoriteColor;
+    const previousColor = favoriteColor;
     favoriteColorButtons.forEach((item) => {
       item.disabled = true;
     });
+    applyFavoriteColor(nextColor);
+    updateFavoriteColorButtons(nextColor);
+    updateFavoriteColorPreview(nextColor);
     const status = document.querySelector("[data-color-status]");
     if (status) status.textContent = "推しカラーを保存しています。";
     try {
       const api = await getUserState();
       if (!api) throw new Error("推しカラーを保存するにはログインしてください。");
-      await api.saveProfile({ favorite_color: button.dataset.favoriteColor });
+      await api.saveProfile({ favorite_color: nextColor });
+      favoriteColor = nextColor;
       if (status) status.textContent = "推しカラーを変更しました。";
       showToast("推しカラーを変更しました。");
     } catch (error) {
+      applyFavoriteColor(previousColor);
+      updateFavoriteColorButtons(previousColor);
+      updateFavoriteColorPreview(previousColor);
       const message = error.code
         ? "推しカラーを保存できませんでした。もう一度お試しください。"
         : error.message;
@@ -360,6 +401,7 @@ window.addEventListener("profile:updated", () => {
   favoriteColor = profile.favorite_color || "ピンク";
   applyFavoriteColor(favoriteColor);
   updateFavoriteColorButtons(favoriteColor);
+  updateFavoriteColorPreview(favoriteColor);
   if (accountNameElement) accountNameElement.textContent = profile.name || "会員様";
 });
 
